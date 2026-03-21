@@ -640,7 +640,7 @@
       <span class="label">Everyday</span>
     </div>
 
-    <div id="camera-preview">
+    <div id="camera-preview" class="visible">
       <video id="preview-video" autoplay playsinline muted></video>
     </div>
 
@@ -662,7 +662,7 @@
       </div>
       <div class="setting-row">
         <label>Show camera preview</label>
-        <button class="toggle" id="toggle-camera" onclick="toggleSetting('camera')"></button>
+        <button class="toggle active" id="toggle-camera" onclick="toggleSetting('camera')"></button>
       </div>
       <div class="setting-row">
         <label>Demo mode</label>
@@ -753,7 +753,7 @@
       currentMood: 'everyday',
       lastPhrase: '',
       speakEnabled: true,
-      cameraPreview: false,
+      cameraPreview: true,
       demoMode: false,
       holdTime: 1200,
       pitch: 1.0,
@@ -1190,11 +1190,15 @@
 
           try {
             faceResult = state.faceLandmarker.detectForVideo(video, now);
-          } catch (e) {}
+          } catch (e) {
+            if (!state._faceWarnLogged) { console.warn('Face detection error:', e.message); state._faceWarnLogged = true; }
+          }
 
           try {
             handResult = state.handLandmarker.detectForVideo(video, now);
-          } catch (e) {}
+          } catch (e) {
+            if (!state._handWarnLogged) { console.warn('Hand detection error:', e.message); state._handWarnLogged = true; }
+          }
 
           const blendshapes = faceResult?.faceBlendshapes || [];
           const handLandmarks = handResult?.landmarks || [];

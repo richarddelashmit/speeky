@@ -2,7 +2,10 @@ const CACHE_NAME = 'moodburst-v1';
 const ASSETS = [
   '/',
   '/index.html',
-  '/manifest.json'
+  '/manifest.json',
+  '/icon-192.svg',
+  '/icon-512.svg',
+  '/sw.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -22,13 +25,13 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('mediapipe') || event.request.url.includes('cdn')) {
+  if (event.request.url.includes('mediapipe') || event.request.url.includes('cdn') || event.request.url.includes('storage.googleapis.com')) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {
           if (cached) return cached;
           return fetch(event.request).then((response) => {
-            cache.put(event.request, response.clone());
+            if (response.ok) cache.put(event.request, response.clone());
             return response;
           });
         })
