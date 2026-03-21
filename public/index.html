@@ -385,6 +385,34 @@
       border-color: var(--accent, #6c5ce7);
     }
 
+    .voice-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .voice-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      opacity: 0.6;
+    }
+
+    .voice-tab.active {
+      background: var(--accent, #6c5ce7);
+      opacity: 1;
+    }
+
     .voice-section {
       margin-top: 8px;
     }
@@ -674,7 +702,15 @@
 
     <div class="setting-group">
       <h3>Voice Selection</h3>
-      <div class="voice-section">
+      <div class="voice-tabs">
+        <button class="voice-tab active" id="tab-ai" onclick="switchVoiceTab('ai')">AI Voices</button>
+        <button class="voice-tab" id="tab-device" onclick="switchVoiceTab('device')">Device Voices</button>
+      </div>
+      <div class="voice-section" id="ai-voice-section">
+        <div id="ai-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking AI voices...</div>
+        <div class="voice-list" id="ai-voice-list"></div>
+      </div>
+      <div class="voice-section" id="device-voice-section" style="display:none;">
         <div class="voice-filter-row">
           <button class="voice-filter-btn active" onclick="filterVoices('all')" data-filter="all">All</button>
           <button class="voice-filter-btn" onclick="filterVoices('female')" data-filter="female">Female</button>
@@ -683,11 +719,11 @@
           <button class="voice-filter-btn" onclick="filterVoices('adult')" data-filter="adult">Adult</button>
         </div>
         <div class="voice-list" id="voice-list"></div>
-      </div>
-      <div class="pitch-slider-container">
-        <label>Voice Pitch</label>
-        <input type="range" id="pitch-slider" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updatePitch(this.value)">
-        <div class="pitch-value" id="pitch-value">1.0x</div>
+        <div class="pitch-slider-container">
+          <label>Voice Pitch</label>
+          <input type="range" id="pitch-slider" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updatePitch(this.value)">
+          <div class="pitch-value" id="pitch-value">1.0x</div>
+        </div>
       </div>
     </div>
 
@@ -761,6 +797,10 @@
       pitch: 1.0,
       selectedVoice: null,
       voiceFilter: 'all',
+      voiceTab: 'ai',
+      aiVoices: [],
+      aiVoicesAvailable: false,
+      selectedAiVoice: null,
       faceLandmarker: null,
       handLandmarker: null,
       videoStream: null,
@@ -769,7 +809,8 @@
       demoTimer: null,
       animationFrame: null,
       cameraReady: false,
-      categorizedVoices: []
+      categorizedVoices: [],
+      aiAudioPlaying: false
     };
 
     const VOICE_LOOKUP = {
@@ -864,14 +905,104 @@
       document.getElementById('pitch-value').textContent = val + 'x';
     };
 
-    function speak(text) {
-      if (!state.speakEnabled) return;
+    window.switchVoiceTab = function(tab) {
+      state.voiceTab = tab;
+      document.getElementById('tab-ai').classList.toggle('active', tab === 'ai');
+      document.getElementById('tab-device').classList.toggle('active', tab === 'device');
+      document.getElementById('ai-voice-section').style.display = tab === 'ai' ? '' : 'none';
+      document.getElementById('device-voice-section').style.display = tab === 'device' ? '' : 'none';
+    };
+
+    async function loadAiVoices() {
+      const statusEl = document.getElementById('ai-voice-status');
+      try {
+        const [healthRes, voicesRes] = await Promise.all([
+          fetch('/api/health'),
+          fetch('/api/voices')
+        ]);
+        if (!healthRes.ok || !voicesRes.ok) throw new Error('API unavailable');
+        const health = await healthRes.json();
+        if (!health.tts_available) throw new Error('TTS not configured');
+        const data = await voicesRes.json();
+        state.aiVoices = data.voices;
+        state.aiVoicesAvailable = true;
+        if (state.aiVoices.length > 0 && !state.selectedAiVoice) {
+          state.selectedAiVoice = state.aiVoices[0].id;
+        }
+        statusEl.textContent = `${state.aiVoices.length} AI voices available`;
+        renderAiVoiceList();
+      } catch (e) {
+        state.aiVoicesAvailable = false;
+        statusEl.textContent = 'AI voices unavailable — using device voices';
+        switchVoiceTab('device');
+      }
+    }
+
+    function renderAiVoiceList() {
+      const list = document.getElementById('ai-voice-list');
+      list.innerHTML = state.aiVoices.map((v) => {
+        const isSelected = state.selectedAiVoice === v.id;
+        return `<div class="voice-item ${isSelected ? 'selected' : ''}" onclick="window._selectAiVoice('${v.id}')">
+          <div>
+            <div class="voice-name">${v.name}</div>
+            <div class="voice-meta">${v.gender} · ${v.age} · ${v.description}</div>
+          </div>
+          ${isSelected ? '<span style="font-size:18px">✓</span>' : ''}
+        </div>`;
+      }).join('');
+    }
+
+    window._selectAiVoice = function(id) {
+      state.selectedAiVoice = id;
+      renderAiVoiceList();
+    };
+
+    async function speakWithAi(text) {
+      if (state.aiAudioPlaying) return;
+      state.aiAudioPlaying = true;
+      try {
+        const cleanText = text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}\\u{20E3}]/gu, '').trim();
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: cleanText || text, persona_id: state.selectedAiVoice })
+        });
+        if (!res.ok) throw new Error('TTS failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        const cleanup = () => { URL.revokeObjectURL(url); state.aiAudioPlaying = false; };
+        audio.onended = cleanup;
+        audio.onerror = cleanup;
+        try {
+          await audio.play();
+        } catch (playErr) {
+          cleanup();
+          speakWithDevice(text);
+        }
+      } catch (e) {
+        console.warn('AI TTS failed, falling back to device voice:', e);
+        state.aiAudioPlaying = false;
+        speakWithDevice(text);
+      }
+    }
+
+    function speakWithDevice(text) {
       speechSynthesis.cancel();
       const utt = new SpeechSynthesisUtterance(text);
       if (state.selectedVoice) utt.voice = state.selectedVoice;
       utt.pitch = state.pitch;
       utt.rate = 0.9;
       speechSynthesis.speak(utt);
+    }
+
+    function speak(text) {
+      if (!state.speakEnabled) return;
+      if (state.voiceTab === 'ai' && state.aiVoicesAvailable && state.selectedAiVoice) {
+        speakWithAi(text);
+      } else {
+        speakWithDevice(text);
+      }
     }
 
     window.repeatLastPhrase = function() {
@@ -1290,6 +1421,7 @@
 
       speechSynthesis.onvoiceschanged = loadVoices;
       loadVoices();
+      loadAiVoices();
 
       try {
         await initMediaPipe();

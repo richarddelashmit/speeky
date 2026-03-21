@@ -5,16 +5,18 @@ MoodBurst is a lightweight, single-screen AAC (Augmentative and Alternative Comm
 
 ## Architecture
 - **Frontend**: Vanilla JavaScript (ES Modules), HTML, and CSS in a single `public/index.html` file
-- **Server**: Express.js static file server (`server.js`) on port 5000
+- **Server**: Express.js static file server (`server.js`) on port 5000, proxies `/api/*` to FastAPI backend
+- **Backend**: Python FastAPI (`api_server.py`) on port 8000, spawned as child process of Express server
 - **ML**: Google MediaPipe Tasks Vision v0.10.14 loaded via CDN for real-time face and hand detection
-- **TTS**: Web Speech API for device voice synthesis (AI cloud voices planned for Task #2)
+- **TTS**: Web Speech API for device voices + OpenAI `gpt-audio-mini` for AI cloud voices (11 personas)
 - **PWA**: Service worker (`public/sw.js`) and manifest (`public/manifest.json`) for offline/home-screen use
 
 ## File Structure
 ```
-server.js              - Express static file server (port 5000)
+server.js              - Express static server (port 5000) + API proxy + spawns FastAPI
+api_server.py          - FastAPI backend (port 8000) with TTS endpoints
 public/
-  index.html           - Complete single-page app (~1300 lines)
+  index.html           - Complete single-page app (~1400 lines)
   manifest.json        - PWA manifest
   sw.js                - Service worker for offline caching
   icon-192.svg         - PWA icon (192x192)
@@ -23,16 +25,27 @@ public/
 
 ## Key Features
 - **7 Mood States**: Happy, Curious, I Need Help, Excited, Silly, Wondering, Everyday
-- **~70 vocabulary phrases** across all mood states, displayed as floating bubbles
+- **~84 vocabulary phrases** across all mood states, displayed as floating bubbles
 - **Facial Expression Detection**: Smile, raised brows, frown, jaw open, squint, lip pucker
 - **Hand Gesture Detection**: Hand-on-chin triggers "Wondering" mood
 - **Mood-specific color palettes** applied to the entire interface
 - **Configurable debounce** (0.8s to 3s) to prevent accidental triggers
+- **AI Voice personas** (11 characters): Sunny, Pip, Maya, Kai, Riley, Sam, Luna, Max, Zoe, Alex, Jamie
 - **Device voice selection** with gender/age categorization and pitch adjustment
 - **Demo mode** that auto-cycles through all mood states
-- **Settings panel** with speak toggle, camera preview, voice picker, gesture guide
+- **Settings panel** with speak toggle, camera preview, voice picker (AI + Device tabs), gesture guide
+
+## Backend API Endpoints
+- `GET /api/health` - Health check, reports TTS availability
+- `GET /api/voices` - Lists all 11 AI voice personas with metadata
+- `POST /api/tts` - Generates speech audio (JSON body: `{text, persona_id}`, returns MP3)
 
 ## Technical Notes
+- Express server spawns the FastAPI backend as a child process and proxies `/api/*` requests
+- AI TTS uses OpenAI `gpt-audio-mini` via chat completions with `modalities=["text","audio"]` (not the speech API)
+- Replit AI Integrations provides OpenAI credentials via `AI_INTEGRATIONS_OPENAI_BASE_URL` and `AI_INTEGRATIONS_OPENAI_API_KEY`
+- Frontend auto-detects AI voice availability; falls back to device voices if backend is unavailable
+- Emoji text is stripped from phrases before sending to AI TTS using Unicode property escapes
 - MediaPipe tries GPU delegate first, falls back to CPU if WebGL unavailable
 - Camera access required for expression detection; graceful fallback to demo mode
 - Voice categorization uses a curated lookup table of known system voice names
