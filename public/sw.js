@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moodburst-v2';
+const CACHE_NAME = 'moodburst-v3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -31,6 +31,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
+
   const isTrustedCDN = TRUSTED_CDN_ORIGINS.some((origin) => url.hostname === origin || url.hostname.endsWith('.' + origin));
 
   if (isTrustedCDN) {
@@ -44,6 +48,13 @@ self.addEventListener('fetch', (event) => {
           });
         })
       )
+    );
+    return;
+  }
+
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match('/index.html'))
     );
     return;
   }
