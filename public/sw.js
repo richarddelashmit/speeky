@@ -1,11 +1,15 @@
-const CACHE_NAME = 'moodburst-v1';
+const CACHE_NAME = 'moodburst-v2';
 const ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
   '/icon-192.svg',
-  '/icon-512.svg',
-  '/sw.js'
+  '/icon-512.svg'
+];
+
+const TRUSTED_CDN_ORIGINS = [
+  'cdn.jsdelivr.net',
+  'storage.googleapis.com'
 ];
 
 self.addEventListener('install', (event) => {
@@ -25,7 +29,11 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('mediapipe') || event.request.url.includes('cdn') || event.request.url.includes('storage.googleapis.com')) {
+  const url = new URL(event.request.url);
+
+  const isTrustedCDN = TRUSTED_CDN_ORIGINS.some((origin) => url.hostname === origin || url.hostname.endsWith('.' + origin));
+
+  if (isTrustedCDN) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {
