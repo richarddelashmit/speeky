@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>MoodBurst</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #1a1a2e;
+      --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      --bubble-bg: rgba(255,255,255,0.15);
+      --bubble-border: rgba(255,255,255,0.3);
+      --bubble-text: #ffffff;
+      --accent: #6c5ce7;
+      --ticker-bg: rgba(0,0,0,0.4);
+      --mood-emoji: "😐";
+      --mood-label: "Everyday";
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-gradient);
+      color: #fff;
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background 0.8s ease;
+    }
+
+    .mood-happy { --bg-gradient: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%); --accent: #f9d423; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.4); }
+    .mood-curious { --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%); --accent: #667eea; --bubble-bg: rgba(255,255,255,0.18); --bubble-border: rgba(255,255,255,0.35); }
+    .mood-need { --bg-gradient: linear-gradient(135deg, #ff6b6b 0%, #c44569 100%); --accent: #ff6b6b; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.4); }
+    .mood-excited { --bg-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); --accent: #f093fb; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.4); }
+    .mood-silly { --bg-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); --accent: #43e97b; --bubble-bg: rgba(0,0,0,0.12); --bubble-border: rgba(0,0,0,0.2); --bubble-text: #1a1a2e; }
+    .mood-wondering { --bg-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); --accent: #a18cd1; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.35); }
+    .mood-everyday { --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); --accent: #6c5ce7; --bubble-bg: rgba(255,255,255,0.15); --bubble-border: rgba(255,255,255,0.3); }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #ticker {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--ticker-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0 20px;
+    }
+
+    #ticker-mood {
+      font-size: 28px;
+      margin-right: 12px;
+    }
+
+    #ticker-text {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+      max-width: 70%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #ticker-hint {
+      font-size: 13px;
+      opacity: 0.5;
+      margin-left: 12px;
+    }
+
+    #mood-indicator {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 8px 24px;
+      border-radius: 30px;
+      font-size: 18px;
+      font-weight: 600;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: all 0.4s ease;
+    }
+
+    #mood-indicator .emoji {
+      font-size: 24px;
+    }
+
+    #bubbles-container {
+      position: absolute;
+      top: 56px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+    }
+
+    .bubble {
+      position: absolute;
+      background: var(--bubble-bg);
+      border: 2px solid var(--bubble-border);
+      color: var(--bubble-text);
+      border-radius: 50px;
+      padding: 14px 28px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      animation: bubbleFloat 4s ease-in-out infinite, bubbleAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      opacity: 0;
+      transform: scale(0);
+      z-index: 10;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+
+    .bubble:active {
+      transform: scale(0.92) !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    @keyframes bubbleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes bubbleAppear {
+      0% { opacity: 0; transform: scale(0) rotate(-10deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .bubble.pop-out {
+      animation: bubblePop 0.4s ease forwards;
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0); }
+    }
+
+    .star-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 200;
+      animation: starExplode 0.6s ease forwards;
+    }
+
+    .star-pop .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    @keyframes starExplode {
+      0% { opacity: 1; transform: scale(0.5); }
+      100% { opacity: 0; transform: scale(2); }
+    }
+
+    .ripple {
+      position: fixed;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      pointer-events: none;
+      z-index: 199;
+      animation: rippleOut 0.8s ease forwards;
+    }
+
+    @keyframes rippleOut {
+      0% { width: 0; height: 0; opacity: 1; }
+      100% { width: 200px; height: 200px; opacity: 0; margin-top: -100px; margin-left: -100px; }
+    }
+
+    #camera-preview {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 160px;
+      height: 120px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.3);
+      z-index: 90;
+      display: none;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+
+    #camera-preview.visible { display: block; }
+
+    #camera-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    #settings-btn {
+      position: fixed;
+      top: 8px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    #settings-panel {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 400px;
+      max-width: 90vw;
+      height: 100%;
+      background: rgba(20, 20, 40, 0.97);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      z-index: 200;
+      transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+      padding: 24px;
+      border-left: 1px solid rgba(255,255,255,0.1);
+    }
+
+    #settings-panel.open { right: 0; }
+
+    #settings-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 199;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #settings-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .settings-header h2 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .settings-close {
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setting-group {
+      margin-bottom: 24px;
+    }
+
+    .setting-group h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      opacity: 0.5;
+      margin-bottom: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .setting-row label {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .toggle {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      border: none;
+    }
+
+    .toggle.active {
+      background: var(--accent, #6c5ce7);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+    }
+
+    .toggle.active::after {
+      transform: translateX(22px);
+    }
+
+    .speed-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .speed-option {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .speed-option.active {
+      background: var(--accent, #6c5ce7);
+      border-color: var(--accent, #6c5ce7);
+    }
+
+    .voice-section {
+      margin-top: 8px;
+    }
+
+    .voice-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .voice-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      margin-bottom: 4px;
+    }
+
+    .voice-item:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .voice-item.selected {
+      background: rgba(108, 92, 231, 0.3);
+      border: 1px solid rgba(108, 92, 231, 0.5);
+    }
+
+    .voice-item .voice-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .voice-item .voice-meta {
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
+    .pitch-slider-container {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+    }
+
+    .pitch-slider-container label {
+      font-size: 13px;
+      opacity: 0.7;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .pitch-slider-container input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent, #6c5ce7);
+    }
+
+    .pitch-value {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .gesture-guide {
+      margin-top: 8px;
+    }
+
+    .gesture-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .gesture-item .gesture-emoji {
+      font-size: 28px;
+      width: 40px;
+      text-align: center;
+    }
+
+    .gesture-item .gesture-info h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .gesture-item .gesture-info p {
+      font-size: 12px;
+      opacity: 0.5;
+    }
+
+    #camera-hidden {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+    }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.5s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #loading-screen h1 {
+      font-size: 48px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #f9d423, #f093fb, #43e97b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    #loading-screen p {
+      font-size: 16px;
+      opacity: 0.6;
+      margin-bottom: 32px;
+    }
+
+    .loader {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: #6c5ce7;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading-status {
+      margin-top: 16px;
+      font-size: 14px;
+      opacity: 0.5;
+    }
+
+    #no-camera-msg {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      background: rgba(0,0,0,0.8);
+      text-align: center;
+      padding: 40px;
+    }
+
+    #no-camera-msg h2 {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    #no-camera-msg p {
+      font-size: 16px;
+      opacity: 0.7;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+
+    #no-camera-msg button {
+      margin-top: 24px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 30px;
+      background: #6c5ce7;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .voice-filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .voice-filter-btn {
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .voice-filter-btn.active {
+      background: var(--accent, #6c5ce7);
+      border-color: var(--accent, #6c5ce7);
+    }
+
+    @media (max-width: 768px) {
+      .bubble { font-size: 16px; padding: 10px 20px; }
+      #ticker { height: 48px; }
+      #ticker-text { font-size: 17px; }
+      #mood-indicator { font-size: 15px; padding: 6px 18px; bottom: 16px; }
+      #camera-preview { width: 120px; height: 90px; bottom: 60px; }
+    }
+
+    @media (min-width: 1024px) and (orientation: landscape) {
+      .bubble { font-size: 22px; padding: 16px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-screen">
+    <h1>MoodBurst</h1>
+    <p>Expression-driven communication</p>
+    <div class="loader"></div>
+    <div id="loading-status">Initializing camera...</div>
+  </div>
+
+  <div id="no-camera-msg">
+    <h2>Camera Access Needed</h2>
+    <p>MoodBurst needs your camera to detect facial expressions and gestures. Please allow camera access to continue.</p>
+    <button onclick="initCamera()">Try Again</button>
+    <button onclick="startDemoMode()" style="background:rgba(255,255,255,0.15); margin-left:12px;">Use Demo Mode</button>
+  </div>
+
+  <div id="app">
+    <div id="ticker" onclick="repeatLastPhrase()">
+      <span id="ticker-mood">✨</span>
+      <span id="ticker-text">Tap a bubble to speak</span>
+      <span id="ticker-hint">tap to repeat</span>
+    </div>
+
+    <div id="bubbles-container"></div>
+
+    <div id="mood-indicator">
+      <span class="emoji">😐</span>
+      <span class="label">Everyday</span>
+    </div>
+
+    <div id="camera-preview">
+      <video id="preview-video" autoplay playsinline muted></video>
+    </div>
+
+    <button id="settings-btn" onclick="toggleSettings()">⚙️</button>
+  </div>
+
+  <div id="settings-overlay" onclick="toggleSettings()"></div>
+  <div id="settings-panel">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="settings-close" onclick="toggleSettings()">✕</button>
+    </div>
+
+    <div class="setting-group">
+      <h3>General</h3>
+      <div class="setting-row">
+        <label>Speak words aloud</label>
+        <button class="toggle active" id="toggle-speak" onclick="toggleSetting('speak')"></button>
+      </div>
+      <div class="setting-row">
+        <label>Show camera preview</label>
+        <button class="toggle" id="toggle-camera" onclick="toggleSetting('camera')"></button>
+      </div>
+      <div class="setting-row">
+        <label>Demo mode</label>
+        <button class="toggle" id="toggle-demo" onclick="toggleSetting('demo')"></button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>Voice Selection</h3>
+      <div class="voice-section">
+        <div class="voice-filter-row">
+          <button class="voice-filter-btn active" onclick="filterVoices('all')" data-filter="all">All</button>
+          <button class="voice-filter-btn" onclick="filterVoices('female')" data-filter="female">Female</button>
+          <button class="voice-filter-btn" onclick="filterVoices('male')" data-filter="male">Male</button>
+          <button class="voice-filter-btn" onclick="filterVoices('child')" data-filter="child">Child</button>
+          <button class="voice-filter-btn" onclick="filterVoices('adult')" data-filter="adult">Adult</button>
+        </div>
+        <div class="voice-list" id="voice-list"></div>
+      </div>
+      <div class="pitch-slider-container">
+        <label>Voice Pitch</label>
+        <input type="range" id="pitch-slider" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updatePitch(this.value)">
+        <div class="pitch-value" id="pitch-value">1.0x</div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>Mood Hold Time</h3>
+      <div class="speed-options">
+        <button class="speed-option" onclick="setHoldTime(800)" data-speed="800">Fast (0.8s)</button>
+        <button class="speed-option active" onclick="setHoldTime(1200)" data-speed="1200">Normal (1.2s)</button>
+        <button class="speed-option" onclick="setHoldTime(2000)" data-speed="2000">Slow (2s)</button>
+        <button class="speed-option" onclick="setHoldTime(3000)" data-speed="3000">Very slow (3s)</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>Gesture Guide</h3>
+      <div class="gesture-guide">
+        <div class="gesture-item"><span class="gesture-emoji">😊</span><div class="gesture-info"><h4>Happy!</h4><p>Smile with both sides of mouth</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">😲</span><div class="gesture-info"><h4>Curious!</h4><p>Raise both eyebrows</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">😟</span><div class="gesture-info"><h4>I need help</h4><p>Frown + brow down</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">🤩</span><div class="gesture-info"><h4>Excited!</h4><p>Open jaw wide</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">😜</span><div class="gesture-info"><h4>Silly!</h4><p>Squint eyes + puff cheeks</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">🤔</span><div class="gesture-info"><h4>Wondering...</h4><p>Pucker lips or hand on chin</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">😐</span><div class="gesture-info"><h4>Everyday</h4><p>Neutral / resting face</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <video id="camera-hidden" autoplay playsinline muted></video>
+
+  <script type="module">
+    import { FaceLandmarker, HandLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+
+    const MOODS = {
+      happy: {
+        emoji: '😄', label: 'Happy!', cssClass: 'mood-happy',
+        phrases: ['YES! 🎉', 'AMAZING! ⭐', 'More please!', 'I love it! ❤️', 'So fun!', 'Again! 🔄', 'Yay! 🥳', 'Best day! ☀️', 'Thank you! 💕', 'So good!', 'Happy! 😊', 'Awesome! 🌟']
+      },
+      curious: {
+        emoji: '😲', label: 'Curious!', cssClass: 'mood-curious',
+        phrases: ['What is that? 👀', 'Tell me more!', 'Show me! 👁️', 'How? 🤷', 'Where? 📍', 'Who? 👤', 'Why? ❓', 'What happened?', 'Can I see?', 'Interesting! 🧐', 'Really? 😮', 'Cool! 😎']
+      },
+      need: {
+        emoji: '😟', label: 'I need help', cssClass: 'mood-need',
+        phrases: ['NO ✋', 'Stop please', 'Hurts 😢', 'Help me!', 'I don\'t like it', 'Too loud 🔇', 'Scared 😰', 'Wait! ⏸️', 'Not that one', 'Go away', 'Break please 🛑', 'Different one']
+      },
+      excited: {
+        emoji: '🤩', label: 'Excited!', cssClass: 'mood-excited',
+        phrases: ['LOOK! 👉', 'NOW!', 'Watch me! 🌟', 'Let\'s go! 🚀', 'Come here!', 'My turn!', 'WOW! 🤯', 'SO COOL!', 'I did it! 💪', 'Over there! 👈', 'Right now!', 'Hurry! ⚡']
+      },
+      silly: {
+        emoji: '😜', label: 'Silly!', cssClass: 'mood-silly',
+        phrases: ['Chase me! 🏃', 'Tickle! 🤣', 'Boo! 👻', 'Funny! 😂', 'Dance! 💃', 'Peek-a-boo!', 'Silly face! 🤪', 'Jump! 🦘', 'Spin! 🌀', 'Hide! 🫣', 'Wiggle! 🐛', 'Again again!']
+      },
+      wondering: {
+        emoji: '🤔', label: 'Wondering...', cssClass: 'mood-wondering',
+        phrases: ['Why? 🤷', 'Where are we going?', 'What\'s happening?', 'How does it work?', 'What\'s next?', 'When? ⏰', 'Who is that?', 'I\'m thinking 💭', 'Maybe... 🤔', 'I wonder...', 'Not sure 😕', 'Let me think']
+      },
+      everyday: {
+        emoji: '😐', label: 'Everyday', cssClass: 'mood-everyday',
+        phrases: ['Bathroom 🚻', 'Hungry 🍕', 'Tired 😴', 'Water 💧', 'Outside 🌳', 'Play 🎮', 'Music 🎵', 'TV 📺', 'Snack 🍪', 'Hug 🤗', 'Book 📖', 'Home 🏠', 'More time ⏳', 'All done ✅']
+      }
+    };
+
+    let state = {
+      currentMood: 'everyday',
+      lastPhrase: '',
+      speakEnabled: true,
+      cameraPreview: false,
+      demoMode: false,
+      holdTime: 1200,
+      pitch: 1.0,
+      selectedVoice: null,
+      voiceFilter: 'all',
+      faceLandmarker: null,
+      handLandmarker: null,
+      videoStream: null,
+      pendingMood: null,
+      pendingMoodTimer: null,
+      demoTimer: null,
+      animationFrame: null,
+      cameraReady: false,
+      categorizedVoices: []
+    };
+
+    const VOICE_LOOKUP = {
+      'samantha': { gender: 'female', age: 'adult' },
+      'karen': { gender: 'female', age: 'adult' },
+      'moira': { gender: 'female', age: 'adult' },
+      'tessa': { gender: 'female', age: 'adult' },
+      'fiona': { gender: 'female', age: 'adult' },
+      'victoria': { gender: 'female', age: 'adult' },
+      'alex': { gender: 'male', age: 'adult' },
+      'daniel': { gender: 'male', age: 'adult' },
+      'fred': { gender: 'male', age: 'adult' },
+      'tom': { gender: 'male', age: 'adult' },
+      'oliver': { gender: 'male', age: 'adult' },
+      'junior': { gender: 'male', age: 'child' },
+      'princess': { gender: 'female', age: 'child' },
+      'zarvox': { gender: 'male', age: 'adult' },
+      'google us english': { gender: 'female', age: 'adult' },
+      'google uk english male': { gender: 'male', age: 'adult' },
+      'google uk english female': { gender: 'female', age: 'adult' },
+      'microsoft david': { gender: 'male', age: 'adult' },
+      'microsoft zira': { gender: 'female', age: 'adult' },
+      'microsoft mark': { gender: 'male', age: 'adult' },
+    };
+
+    function categorizeVoice(voice) {
+      const nameLower = voice.name.toLowerCase();
+      for (const [key, cat] of Object.entries(VOICE_LOOKUP)) {
+        if (nameLower.includes(key)) return { ...cat, voice, displayName: voice.name };
+      }
+      const gender = nameLower.includes('female') || nameLower.includes('woman') ? 'female' :
+                     nameLower.includes('male') || nameLower.includes('man') ? 'male' : 'unknown';
+      return { gender, age: 'adult', voice, displayName: voice.name };
+    }
+
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      if (!voices.length) return;
+      state.categorizedVoices = voices
+        .filter(v => v.lang.startsWith('en'))
+        .map(categorizeVoice);
+      if (!state.selectedVoice && state.categorizedVoices.length > 0) {
+        state.selectedVoice = state.categorizedVoices[0].voice;
+      }
+      renderVoiceList();
+    }
+
+    function renderVoiceList() {
+      const list = document.getElementById('voice-list');
+      const filter = state.voiceFilter;
+      const filtered = state.categorizedVoices.filter(v => {
+        if (filter === 'all') return true;
+        if (filter === 'female') return v.gender === 'female';
+        if (filter === 'male') return v.gender === 'male';
+        if (filter === 'child') return v.age === 'child';
+        if (filter === 'adult') return v.age === 'adult';
+        return true;
+      });
+
+      list.innerHTML = filtered.map((v, i) => {
+        const isSelected = state.selectedVoice && state.selectedVoice.name === v.voice.name;
+        return `<div class="voice-item ${isSelected ? 'selected' : ''}" onclick="window._selectVoice(${i})">
+          <div>
+            <div class="voice-name">${v.displayName}</div>
+            <div class="voice-meta">${v.gender} · ${v.age}</div>
+          </div>
+          ${isSelected ? '<span style="font-size:18px">✓</span>' : ''}
+        </div>`;
+      }).join('');
+
+      window._filteredVoices = filtered;
+    }
+
+    window._selectVoice = function(idx) {
+      const filtered = window._filteredVoices;
+      if (filtered && filtered[idx]) {
+        state.selectedVoice = filtered[idx].voice;
+        renderVoiceList();
+      }
+    };
+
+    window.filterVoices = function(filter) {
+      state.voiceFilter = filter;
+      document.querySelectorAll('.voice-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderVoiceList();
+    };
+
+    window.updatePitch = function(val) {
+      state.pitch = parseFloat(val);
+      document.getElementById('pitch-value').textContent = val + 'x';
+    };
+
+    function speak(text) {
+      if (!state.speakEnabled) return;
+      speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      if (state.selectedVoice) utt.voice = state.selectedVoice;
+      utt.pitch = state.pitch;
+      utt.rate = 0.9;
+      speechSynthesis.speak(utt);
+    }
+
+    window.repeatLastPhrase = function() {
+      if (state.lastPhrase) speak(state.lastPhrase);
+    };
+
+    function setTickerPhrase(text) {
+      state.lastPhrase = text;
+      const tickerMood = document.getElementById('ticker-mood');
+      const tickerText = document.getElementById('ticker-text');
+      tickerMood.textContent = MOODS[state.currentMood].emoji;
+      tickerText.textContent = text;
+      const hint = document.getElementById('ticker-hint');
+      hint.textContent = 'tap to repeat';
+    }
+
+    function createStarPop(x, y) {
+      const container = document.createElement('div');
+      container.className = 'star-pop';
+      container.style.left = x + 'px';
+      container.style.top = y + 'px';
+      const count = 8;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const angle = (i / count) * Math.PI * 2;
+        const dist = 30 + Math.random() * 20;
+        p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+        p.style.opacity = '0';
+        p.style.transition = `all 0.5s ease`;
+        container.appendChild(p);
+      }
+      document.body.appendChild(container);
+      requestAnimationFrame(() => {
+        container.querySelectorAll('.particle').forEach((p, i) => {
+          const angle = (i / count) * Math.PI * 2;
+          const dist = 60 + Math.random() * 40;
+          p.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+          p.style.opacity = '1';
+        });
+      });
+      setTimeout(() => {
+        container.querySelectorAll('.particle').forEach(p => { p.style.opacity = '0'; });
+        setTimeout(() => container.remove(), 500);
+      }, 300);
+    }
+
+    function createRipple(x, y) {
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      ripple.style.left = x + 'px';
+      ripple.style.top = y + 'px';
+      document.body.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 800);
+    }
+
+    function onBubbleTap(phrase, event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      createStarPop(cx, cy);
+      createRipple(cx, cy);
+      setTickerPhrase(phrase);
+      speak(phrase);
+    }
+
+    function placeBubbles(mood) {
+      const container = document.getElementById('bubbles-container');
+      const phrases = MOODS[mood].phrases;
+      container.innerHTML = '';
+
+      const cw = container.clientWidth;
+      const ch = container.clientHeight;
+      const positions = [];
+      const padding = 20;
+
+      phrases.forEach((phrase, i) => {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = phrase;
+        bubble.style.animationDelay = `${i * 0.06}s, ${i * 0.06}s`;
+
+        const tempSpan = document.createElement('span');
+        tempSpan.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:20px;font-weight:700;padding:14px 28px;';
+        tempSpan.textContent = phrase;
+        document.body.appendChild(tempSpan);
+        const bw = tempSpan.offsetWidth + 4;
+        const bh = tempSpan.offsetHeight + 4;
+        tempSpan.remove();
+
+        let bestX = padding, bestY = padding;
+        let placed = false;
+
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const tx = padding + Math.random() * (cw - bw - padding * 2);
+          const ty = padding + Math.random() * (ch - bh - padding * 2);
+          let overlap = false;
+          for (const pos of positions) {
+            if (tx < pos.x + pos.w + 10 && tx + bw + 10 > pos.x &&
+                ty < pos.y + pos.h + 10 && ty + bh + 10 > pos.y) {
+              overlap = true;
+              break;
+            }
+          }
+          if (!overlap) {
+            bestX = tx;
+            bestY = ty;
+            placed = true;
+            break;
+          }
+        }
+
+        if (!placed) {
+          bestX = padding + Math.random() * (cw - bw - padding * 2);
+          bestY = padding + Math.random() * (ch - bh - padding * 2);
+        }
+
+        positions.push({ x: bestX, y: bestY, w: bw, h: bh });
+        bubble.style.left = bestX + 'px';
+        bubble.style.top = bestY + 'px';
+
+        const floatDelay = Math.random() * 4;
+        const floatDuration = 3 + Math.random() * 3;
+        bubble.style.animationDuration = `${floatDuration}s, 0.6s`;
+        bubble.style.animationDelay = `${floatDelay}s, ${i * 0.06}s`;
+
+        bubble.addEventListener('click', (e) => onBubbleTap(phrase, e));
+        bubble.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          onBubbleTap(phrase, e);
+        });
+
+        container.appendChild(bubble);
+      });
+    }
+
+    function setMood(mood) {
+      if (mood === state.currentMood) return;
+      state.currentMood = mood;
+      const moodData = MOODS[mood];
+
+      document.body.className = moodData.cssClass;
+
+      const indicator = document.getElementById('mood-indicator');
+      indicator.querySelector('.emoji').textContent = moodData.emoji;
+      indicator.querySelector('.label').textContent = moodData.label;
+
+      placeBubbles(mood);
+    }
+
+    function detectMoodFromBlendshapes(blendshapes, handLandmarks, faceLandmarks) {
+      if (handLandmarks && handLandmarks.length > 0 && faceLandmarks && faceLandmarks.length > 0) {
+        const hand = handLandmarks[0];
+        const face = faceLandmarks[0];
+        const chin = face[152];
+        if (chin) {
+          const indexTip = hand[8];
+          const thumbTip = hand[4];
+          const wrist = hand[0];
+          const handCenterY = (indexTip.y + thumbTip.y + wrist.y) / 3;
+          const handCenterX = (indexTip.x + thumbTip.x + wrist.x) / 3;
+          const dist = Math.sqrt(Math.pow(handCenterX - chin.x, 2) + Math.pow(handCenterY - chin.y, 2));
+          if (dist < 0.15) {
+            return 'wondering';
+          }
+        }
+      }
+
+      if (!blendshapes || blendshapes.length === 0) return 'everyday';
+
+      const shapes = {};
+      for (const bs of blendshapes[0].categories) {
+        shapes[bs.categoryName] = bs.score;
+      }
+
+      const smileL = shapes['mouthSmileLeft'] || 0;
+      const smileR = shapes['mouthSmileRight'] || 0;
+      const browInnerUp = shapes['browInnerUp'] || 0;
+      const browOuterUpL = shapes['browOuterUpLeft'] || 0;
+      const browOuterUpR = shapes['browOuterUpRight'] || 0;
+      const mouthFrownL = shapes['mouthFrownLeft'] || 0;
+      const mouthFrownR = shapes['mouthFrownRight'] || 0;
+      const browDownL = shapes['browDownLeft'] || 0;
+      const browDownR = shapes['browDownRight'] || 0;
+      const jawOpen = shapes['jawOpen'] || 0;
+      const eyeSquintL = shapes['eyeSquintLeft'] || 0;
+      const eyeSquintR = shapes['eyeSquintRight'] || 0;
+      const cheekPuff = shapes['cheekPuff'] || 0;
+      const mouthPucker = shapes['mouthPucker'] || 0;
+
+      if (eyeSquintL > 0.4 && eyeSquintR > 0.4 && cheekPuff > 0.3) return 'silly';
+      if (mouthFrownL > 0.3 && mouthFrownR > 0.3 && (browDownL > 0.3 || browDownR > 0.3)) return 'need';
+      if (jawOpen > 0.5) return 'excited';
+      if (smileL > 0.5 && smileR > 0.5) return 'happy';
+      if (browInnerUp > 0.4 && (browOuterUpL > 0.3 || browOuterUpR > 0.3)) return 'curious';
+      if (mouthPucker > 0.4) return 'wondering';
+
+      return 'everyday';
+    }
+
+    function handleDetectedMood(mood) {
+      if (mood === state.currentMood) {
+        state.pendingMood = null;
+        if (state.pendingMoodTimer) {
+          clearTimeout(state.pendingMoodTimer);
+          state.pendingMoodTimer = null;
+        }
+        return;
+      }
+
+      if (mood !== state.pendingMood) {
+        state.pendingMood = mood;
+        if (state.pendingMoodTimer) clearTimeout(state.pendingMoodTimer);
+        state.pendingMoodTimer = setTimeout(() => {
+          setMood(mood);
+          state.pendingMood = null;
+          state.pendingMoodTimer = null;
+        }, state.holdTime);
+      }
+    }
+
+    async function initMediaPipe() {
+      const status = document.getElementById('loading-status');
+      status.textContent = 'Loading AI models...';
+
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+      );
+
+      async function createFaceLandmarker(delegate) {
+        return FaceLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+            delegate
+          },
+          runningMode: 'VIDEO',
+          numFaces: 1,
+          outputFaceBlendshapes: true,
+          outputFacialTransformationMatrixes: false
+        });
+      }
+
+      async function createHandLandmarker(delegate) {
+        return HandLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+            delegate
+          },
+          runningMode: 'VIDEO',
+          numHands: 1
+        });
+      }
+
+      status.textContent = 'Loading face detection...';
+      try {
+        state.faceLandmarker = await createFaceLandmarker('GPU');
+      } catch (e) {
+        console.warn('GPU face detection failed, trying CPU:', e);
+        state.faceLandmarker = await createFaceLandmarker('CPU');
+      }
+
+      status.textContent = 'Loading hand detection...';
+      try {
+        state.handLandmarker = await createHandLandmarker('GPU');
+      } catch (e) {
+        console.warn('GPU hand detection failed, trying CPU:', e);
+        state.handLandmarker = await createHandLandmarker('CPU');
+      }
+
+      status.textContent = 'Ready!';
+    }
+
+    async function initCamera() {
+      const status = document.getElementById('loading-status');
+      const noCameraMsg = document.getElementById('no-camera-msg');
+      noCameraMsg.style.display = 'none';
+
+      try {
+        status.textContent = 'Requesting camera access...';
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        state.videoStream = stream;
+
+        const hiddenVideo = document.getElementById('camera-hidden');
+        hiddenVideo.srcObject = stream;
+        await hiddenVideo.play();
+
+        const previewVideo = document.getElementById('preview-video');
+        previewVideo.srcObject = stream;
+
+        state.cameraReady = true;
+        startDetectionLoop();
+      } catch (err) {
+        console.warn('Camera access denied:', err);
+        noCameraMsg.style.display = 'flex';
+        document.getElementById('loading-screen').classList.add('hidden');
+      }
+    }
+
+    function startDetectionLoop() {
+      const video = document.getElementById('camera-hidden');
+      let lastTimestamp = -1;
+
+      function detect() {
+        if (!state.cameraReady || state.demoMode) {
+          state.animationFrame = requestAnimationFrame(detect);
+          return;
+        }
+
+        const now = performance.now();
+        if (video.currentTime !== lastTimestamp && video.readyState >= 2) {
+          lastTimestamp = video.currentTime;
+
+          let faceResult = null;
+          let handResult = null;
+
+          try {
+            faceResult = state.faceLandmarker.detectForVideo(video, now);
+          } catch (e) {}
+
+          try {
+            handResult = state.handLandmarker.detectForVideo(video, now);
+          } catch (e) {}
+
+          const blendshapes = faceResult?.faceBlendshapes || [];
+          const handLandmarks = handResult?.landmarks || [];
+          const faceLandmarks = faceResult?.faceLandmarks || [];
+
+          const detectedMood = detectMoodFromBlendshapes(blendshapes, handLandmarks, faceLandmarks);
+          handleDetectedMood(detectedMood);
+        }
+
+        state.animationFrame = requestAnimationFrame(detect);
+      }
+
+      detect();
+    }
+
+    window.startDemoMode = function() {
+      state.demoMode = true;
+      document.getElementById('toggle-demo').classList.add('active');
+      document.getElementById('no-camera-msg').style.display = 'none';
+      document.getElementById('loading-screen').classList.add('hidden');
+      runDemoMode();
+    };
+
+    function runDemoMode() {
+      const moodKeys = Object.keys(MOODS);
+      let idx = 0;
+
+      function cycleMood() {
+        if (!state.demoMode) return;
+        setMood(moodKeys[idx]);
+        idx = (idx + 1) % moodKeys.length;
+        state.demoTimer = setTimeout(cycleMood, 3000);
+      }
+
+      cycleMood();
+    }
+
+    function stopDemoMode() {
+      state.demoMode = false;
+      if (state.demoTimer) {
+        clearTimeout(state.demoTimer);
+        state.demoTimer = null;
+      }
+    }
+
+    window.toggleSettings = function() {
+      const panel = document.getElementById('settings-panel');
+      const overlay = document.getElementById('settings-overlay');
+      panel.classList.toggle('open');
+      overlay.classList.toggle('open');
+    };
+
+    window.toggleSetting = function(setting) {
+      switch(setting) {
+        case 'speak':
+          state.speakEnabled = !state.speakEnabled;
+          document.getElementById('toggle-speak').classList.toggle('active', state.speakEnabled);
+          break;
+        case 'camera':
+          state.cameraPreview = !state.cameraPreview;
+          document.getElementById('toggle-camera').classList.toggle('active', state.cameraPreview);
+          document.getElementById('camera-preview').classList.toggle('visible', state.cameraPreview);
+          break;
+        case 'demo':
+          state.demoMode = !state.demoMode;
+          document.getElementById('toggle-demo').classList.toggle('active', state.demoMode);
+          if (state.demoMode) {
+            runDemoMode();
+          } else {
+            stopDemoMode();
+            setMood('everyday');
+          }
+          break;
+      }
+    };
+
+    window.setHoldTime = function(ms) {
+      state.holdTime = ms;
+      document.querySelectorAll('.speed-option').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.speed) === ms);
+      });
+    };
+
+    window.initCamera = initCamera;
+
+    async function init() {
+      placeBubbles('everyday');
+
+      speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+
+      try {
+        await initMediaPipe();
+        await initCamera();
+        document.getElementById('loading-screen').classList.add('hidden');
+      } catch (err) {
+        console.warn('MediaPipe/camera init failed, starting in demo-ready mode:', err);
+        document.getElementById('loading-screen').classList.add('hidden');
+        placeBubbles('everyday');
+      }
+
+      if ('serviceWorker' in navigator) {
+        try {
+          await navigator.serviceWorker.register('/sw.js');
+        } catch (e) {
+          console.log('SW registration failed:', e);
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
