@@ -373,6 +373,25 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     }
 
+    #selection-ring {
+      position: absolute;
+      pointer-events: none;
+      z-index: 5;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #selection-ring circle {
+      fill: none;
+      stroke: rgba(255,255,255,0.18);
+      stroke-width: 1.5;
+    }
+
+    #selection-ring .pointer-arrow {
+      fill: var(--accent, #6c5ce7);
+      opacity: 0.85;
+      filter: drop-shadow(0 1px 4px rgba(0,0,0,0.4));
+    }
+
     @keyframes bubbleAppear {
       0% { opacity: 0; transform: scale(0); }
       100% { opacity: 1; transform: scale(1); }
@@ -1586,6 +1605,10 @@
 
       state.currentPhrases = phrases;
       state.highlightedIndex = 0;
+      state.circleRadius = radius;
+      state.circleCx = cx;
+      state.circleCy = cy;
+      state.bubbleCount = count;
 
       const slider = document.getElementById('phrase-slider');
       const mid = Math.floor(count / 2);
@@ -1594,6 +1617,44 @@
       slider.value = mid;
       slider.dataset.count = count;
       slider.dataset.mid = mid;
+
+      const ringRadius = radius * 0.72;
+      const svgSize = (ringRadius + 20) * 2;
+      const oldRing = document.getElementById('selection-ring');
+      if (oldRing) oldRing.remove();
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.id = 'selection-ring';
+      svg.setAttribute('width', svgSize);
+      svg.setAttribute('height', svgSize);
+      svg.style.left = (cx - svgSize / 2) + 'px';
+      svg.style.top = (cy - svgSize / 2) + 'px';
+
+      const svgCenter = svgSize / 2;
+
+      const ring = document.createElementNS(svgNS, 'circle');
+      ring.setAttribute('cx', svgCenter);
+      ring.setAttribute('cy', svgCenter);
+      ring.setAttribute('r', ringRadius);
+      svg.appendChild(ring);
+
+      const arrowSize = 14;
+      const arrowTipR = ringRadius + arrowSize;
+      const arrow = document.createElementNS(svgNS, 'polygon');
+      arrow.classList.add('pointer-arrow');
+      const tipX = svgCenter;
+      const tipY = svgCenter - arrowTipR;
+      const baseLeftX = svgCenter - arrowSize * 0.6;
+      const baseLeftY = svgCenter - ringRadius + 2;
+      const baseRightX = svgCenter + arrowSize * 0.6;
+      const baseRightY = svgCenter - ringRadius + 2;
+      arrow.setAttribute('points', `${tipX},${tipY} ${baseLeftX},${baseLeftY} ${baseRightX},${baseRightY}`);
+      svg.appendChild(arrow);
+
+      svg.style.transform = 'rotate(0deg)';
+      svg.style.transformOrigin = `${svgCenter}px ${svgCenter}px`;
+      container.appendChild(svg);
 
       phrases.forEach((phrase, i) => {
         const bubble = document.createElement('div');
@@ -1660,6 +1721,12 @@
         const bIdx = parseInt(b.dataset.index);
         b.classList.toggle('highlighted', bIdx === idx);
       });
+
+      const ring = document.getElementById('selection-ring');
+      if (ring && state.bubbleCount > 0) {
+        const angleDeg = (360 * idx / state.bubbleCount);
+        ring.style.transform = `rotate(${angleDeg}deg)`;
+      }
     }
 
     function placeBubbles(mood) {

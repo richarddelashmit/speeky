@@ -51,5 +51,7 @@ public/
 - Camera access required for expression detection; graceful fallback to demo mode
 - Voice categorization uses a curated lookup table of known system voice names
 - Bubble placement uses circular layout with trigonometric positioning; slider at bottom for selection
+- Slider midpoint = 12 o'clock, both extremes = 6 o'clock; right = clockwise, left = counter-clockwise
+- SVG selection ring with arrow pointer inside bubble circle rotates to track highlighted bubble
 - Highlighted bubble gets scale/glow effect via `.highlighted` class
 - Hand gestures take priority over facial expressions for mood detection
