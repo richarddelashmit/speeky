@@ -1333,12 +1333,12 @@
       state.highlightedIndex = 0;
 
       const slider = document.getElementById('phrase-slider');
-      const padCount = Math.max(1, Math.floor(count * 0.3));
-      slider.min = -padCount;
-      slider.max = count - 1 + padCount;
-      slider.value = 0;
+      const half = Math.floor(count / 2);
+      slider.min = 0;
+      slider.max = count - 1;
+      slider.value = half;
       slider.dataset.count = count;
-      slider.dataset.pad = padCount;
+      slider.dataset.half = half;
 
       phrases.forEach((phrase, i) => {
         const bubble = document.createElement('div');
@@ -1360,8 +1360,7 @@
           e.preventDefault();
           const idx = parseInt(bubble.dataset.index);
           highlightBubble(idx);
-          const slider = document.getElementById('phrase-slider');
-          slider.value = idx;
+          document.getElementById('phrase-slider').value = indexToSlider(idx);
           onBubbleTap(phrase, e);
         });
 
@@ -1376,26 +1375,27 @@
       });
     }
 
-    window.onSliderInput = function(val) {
+    function sliderToIndex(sliderVal) {
       const slider = document.getElementById('phrase-slider');
       const count = parseInt(slider.dataset.count) || 1;
-      const raw = parseInt(val);
-      const idx = ((raw % count) + count) % count;
+      const half = parseInt(slider.dataset.half) || 0;
+      const offset = parseInt(sliderVal) - half;
+      return ((offset % count) + count) % count;
+    }
+
+    function indexToSlider(idx) {
+      const slider = document.getElementById('phrase-slider');
+      const count = parseInt(slider.dataset.count) || 1;
+      const half = parseInt(slider.dataset.half) || 0;
+      let offset = idx;
+      if (offset > count / 2) offset -= count;
+      return half + offset;
+    }
+
+    window.onSliderInput = function(val) {
+      const idx = sliderToIndex(val);
       highlightBubble(idx);
     };
-
-    (function() {
-      const slider = document.getElementById('phrase-slider');
-      function snapSlider() {
-        const count = parseInt(slider.dataset.count) || 1;
-        const raw = parseInt(slider.value);
-        const idx = ((raw % count) + count) % count;
-        slider.value = idx;
-      }
-      slider.addEventListener('pointerup', snapSlider);
-      slider.addEventListener('touchend', snapSlider);
-      slider.addEventListener('change', snapSlider);
-    })();
 
     function highlightBubble(idx) {
       state.highlightedIndex = idx;
