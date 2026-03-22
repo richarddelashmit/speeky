@@ -50,5 +50,6 @@ public/
 - MediaPipe tries GPU delegate first, falls back to CPU if WebGL unavailable
 - Camera access required for expression detection; graceful fallback to demo mode
 - Voice categorization uses a curated lookup table of known system voice names
-- Bubble placement uses collision avoidance with random positioning
+- Bubble placement uses circular layout with trigonometric positioning; slider at bottom for selection
+- Highlighted bubble gets scale/glow effect via `.highlighted` class
 - Hand gestures take priority over facial expressions for mood detection
