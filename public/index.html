@@ -16,7 +16,7 @@
     :root {
       --bg: #1a1a2e;
       --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-      --bubble-bg: rgba(255,255,255,0.15);
+      --bubble-bg: rgba(255,255,255,0.22);
       --bubble-border: rgba(255,255,255,0.3);
       --bubble-text: #ffffff;
       --accent: #6c5ce7;
@@ -39,13 +39,13 @@
       transition: background 0.8s ease;
     }
 
-    .mood-happy { --bg-gradient: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%); --accent: #f9d423; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.4); }
-    .mood-curious { --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%); --accent: #667eea; --bubble-bg: rgba(255,255,255,0.18); --bubble-border: rgba(255,255,255,0.35); }
-    .mood-need { --bg-gradient: linear-gradient(135deg, #ff6b6b 0%, #c44569 100%); --accent: #ff6b6b; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.4); }
-    .mood-excited { --bg-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); --accent: #f093fb; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.4); }
-    .mood-silly { --bg-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); --accent: #43e97b; --bubble-bg: rgba(0,0,0,0.12); --bubble-border: rgba(0,0,0,0.2); --bubble-text: #1a1a2e; }
-    .mood-wondering { --bg-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); --accent: #a18cd1; --bubble-bg: rgba(255,255,255,0.2); --bubble-border: rgba(255,255,255,0.35); }
-    .mood-everyday { --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); --accent: #6c5ce7; --bubble-bg: rgba(255,255,255,0.15); --bubble-border: rgba(255,255,255,0.3); }
+    .mood-happy { --bg-gradient: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%); --accent: #f9d423; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.4); }
+    .mood-curious { --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%); --accent: #667eea; --bubble-bg: rgba(255,255,255,0.25); --bubble-border: rgba(255,255,255,0.35); }
+    .mood-need { --bg-gradient: linear-gradient(135deg, #ff6b6b 0%, #c44569 100%); --accent: #ff6b6b; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.4); }
+    .mood-excited { --bg-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); --accent: #f093fb; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.4); }
+    .mood-silly { --bg-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); --accent: #43e97b; --bubble-bg: rgba(0,0,0,0.15); --bubble-border: rgba(0,0,0,0.2); --bubble-text: #1a1a2e; }
+    .mood-wondering { --bg-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); --accent: #a18cd1; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.35); }
+    .mood-everyday { --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); --accent: #6c5ce7; --bubble-bg: rgba(255,255,255,0.22); --bubble-border: rgba(255,255,255,0.3); }
 
     body[class*="theme-"]::after {
       content: '';
@@ -343,16 +343,12 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, filter 0.3s ease, border-color 0.3s ease, opacity 0.5s ease;
       opacity: 0;
       transform: translate(-50%, -50%) scale(0);
       z-index: 10;
       box-shadow: 0 4px 15px rgba(0,0,0,0.15);
       will-change: transform, opacity;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
     }
 
     .bubble.visible {
