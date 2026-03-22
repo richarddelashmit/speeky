@@ -1388,8 +1388,9 @@
       const count = parseInt(slider.dataset.count) || 1;
       const half = parseInt(slider.dataset.half) || 0;
       let offset = idx;
-      if (offset > count / 2) offset -= count;
-      return half + offset;
+      if (offset >= count / 2) offset -= count;
+      const val = half + offset;
+      return Math.max(parseInt(slider.min), Math.min(parseInt(slider.max), val));
     }
 
     window.onSliderInput = function(val) {
