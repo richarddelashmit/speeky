@@ -96,10 +96,10 @@
     }
 
     #mood-indicator {
-      position: fixed;
-      bottom: 100px;
+      position: absolute;
+      top: calc(56px + (100% - 56px - 100px) / 2);
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
       background: rgba(0,0,0,0.3);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -113,6 +113,9 @@
       gap: 8px;
       border: 1px solid rgba(255,255,255,0.15);
       transition: all 0.4s ease;
+      pointer-events: none;
+      text-align: center;
+      white-space: nowrap;
     }
 
     #mood-indicator .emoji {
@@ -768,7 +771,7 @@
       .bubble.highlighted { transform: translate(-50%, -50%) scale(1.3); }
       #ticker { height: 48px; }
       #ticker-text { font-size: 17px; }
-      #mood-indicator { font-size: 15px; padding: 6px 18px; bottom: 100px; }
+      #mood-indicator { font-size: 15px; padding: 6px 18px; }
       #camera-preview { width: 120px; height: 90px; bottom: 110px; }
       #phrase-slider-container { bottom: 14px; height: 60px; }
       #phrase-slider { max-width: 85%; }
@@ -1274,12 +1277,14 @@
     function updateBranchUI() {
       const backBtn = document.getElementById('back-button');
       const breadcrumb = document.getElementById('breadcrumb');
+      const indicator = document.getElementById('mood-indicator');
+      const moodData = MOODS[state.currentMood];
 
       if (state.inBranch && state.branchStack.length > 0) {
         backBtn.style.display = 'flex';
         breadcrumb.style.display = 'flex';
 
-        const moodLabel = MOODS[state.currentMood].emoji + ' ' + MOODS[state.currentMood].label;
+        const moodLabel = moodData.emoji + ' ' + moodData.label;
         let html = `<span class="crumb-root">${moodLabel}</span>`;
         state.branchStack.forEach((phrase, i) => {
           const cleanPhrase = phrase.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim();
@@ -1291,9 +1296,17 @@
           }
         });
         breadcrumb.innerHTML = html;
+
+        const currentBranch = state.branchStack[state.branchStack.length - 1];
+        const cleanBranch = currentBranch.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim();
+        indicator.querySelector('.emoji').textContent = moodData.emoji;
+        indicator.querySelector('.label').textContent = cleanBranch;
       } else {
         backBtn.style.display = 'none';
         breadcrumb.style.display = 'none';
+
+        indicator.querySelector('.emoji').textContent = moodData.emoji;
+        indicator.querySelector('.label').textContent = moodData.label;
       }
     }
 
