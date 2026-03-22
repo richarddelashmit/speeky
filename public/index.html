@@ -168,6 +168,77 @@
       animation: bubblePop 0.4s ease forwards;
     }
 
+    .bubble.has-branch::after {
+      content: '▸';
+      margin-left: 6px;
+      opacity: 0.6;
+      font-size: 14px;
+    }
+
+    #back-button {
+      position: fixed;
+      top: 64px;
+      left: 16px;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 24px;
+      padding: 8px 20px 8px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 101;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.3s ease;
+      animation: bubbleAppear 0.3s ease forwards;
+    }
+
+    #back-button:active {
+      transform: scale(0.95);
+    }
+
+    #back-button .back-arrow {
+      font-size: 18px;
+    }
+
+    #breadcrumb {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.8);
+      z-index: 101;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      animation: bubbleAppear 0.3s ease forwards;
+      max-width: 70%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #breadcrumb .crumb-sep {
+      opacity: 0.4;
+    }
+
+    #breadcrumb .crumb-current {
+      opacity: 1;
+      font-weight: 700;
+    }
+
     @keyframes bubblePop {
       0% { opacity: 1; transform: scale(1); }
       100% { opacity: 0; transform: scale(0); }
@@ -663,6 +734,8 @@
       <span id="ticker-hint">tap to repeat</span>
     </div>
 
+    <button id="back-button" onclick="goBackFromBranch()"><span class="back-arrow">←</span> Back</button>
+    <div id="breadcrumb"></div>
     <div id="bubbles-container"></div>
 
     <div id="mood-indicator">
@@ -787,6 +860,41 @@
       }
     };
 
+    const BRANCHES = {
+      'More please!': ['More iPad 📱', 'More TV 📺', 'More game 🎮', 'More food 🍽️', 'More music 🎵', 'More story 📖', 'More time ⏳', 'More hugs 🤗'],
+      'Again! 🔄': ['Again song! 🎵', 'Again video! 📺', 'Again game! 🎮', 'Again story! 📖', 'Again ride! 🎢', 'Again jump! 🦘', 'Again tickle! 🤣'],
+      'So fun!': ['Fun game! 🎮', 'Fun toy! 🧸', 'Fun outside! 🌳', 'Fun friend! 👫', 'Fun water! 💦', 'Fun art! 🎨'],
+      'What is that? 👀': ['That sound? 🔊', 'That animal? 🐾', 'That person? 👤', 'That food? 🍽️', 'That thing? 👉', 'That place? 📍'],
+      'Tell me more!': ['More about that! 👉', 'How does it work?', 'Where is it? 📍', 'Why? ❓', 'When? ⏰', 'Who made it? 👤'],
+      'Show me! 👁️': ['Show me how!', 'Show me where! 📍', 'Show me again! 🔄', 'Show on screen! 📱', 'Show the picture! 🖼️'],
+      'Help me!': ['Help get dressed 👕', 'Help open it 📦', 'Help reach it ⬆️', 'Help with food 🍽️', 'Help find it 🔍', 'Help with shoes 👟', 'Help understand 💭'],
+      'Hurts 😢': ['Head hurts 🤕', 'Tummy hurts 🤢', 'Hand hurts ✋', 'Mouth hurts 🦷', 'Leg hurts 🦵', 'Ear hurts 👂', 'Feel sick 🤒'],
+      'NO ✋': ['Not that food 🚫', 'Not that show 📺', 'Not right now ⏰', 'Not that person 👤', 'Not that place 📍', 'Don\'t touch 🚫', 'Don\'t want to 😤'],
+      'Stop please': ['Too fast! 🏃', 'Too much! 😫', 'Need a break 🛑', 'Not ready yet ⏸️', 'Wait for me! 🙋', 'I\'m done ✅'],
+      'LOOK! 👉': ['Look at me! 👀', 'Look at that! 👉', 'Look up! ⬆️', 'Look outside! 🪟', 'Look what I did! 💪', 'Look at the screen! 📱'],
+      'Let\'s go! 🚀': ['Go outside! 🌳', 'Go to park! 🏞️', 'Go to store! 🛒', 'Go in car! 🚗', 'Go home! 🏠', 'Go for walk! 🚶', 'Go to friend! 👫'],
+      'My turn!': ['My turn game! 🎮', 'My turn iPad! 📱', 'My turn talk! 🗣️', 'My turn choose! ✋', 'My turn swing! 🎢', 'My turn draw! 🎨'],
+      'Chase me! 🏃': ['Chase in house! 🏠', 'Chase outside! 🌳', 'Chase around! 🔄', 'You can\'t catch me! 😜', 'I\'m fast! ⚡', 'Ready set go! 🏁'],
+      'Dance! 💃': ['Dance to this song! 🎵', 'Dance together! 👫', 'Dance silly! 🤪', 'Spin around! 🌀', 'Dance party! 🎉'],
+      'Where are we going?': ['Going to school? 🏫', 'Going to store? 🛒', 'Going home? 🏠', 'Going to park? 🏞️', 'Going to friend? 👫', 'Going in car? 🚗', 'Going to eat? 🍽️'],
+      'What\'s next?': ['Next activity? 🎯', 'Next game? 🎮', 'Next food? 🍽️', 'Next place? 📍', 'Next show? 📺', 'Next person? 👤', 'Almost done? ⏳'],
+      'When? ⏰': ['When eat? 🍽️', 'When go? 🚗', 'When play? 🎮', 'When come? 👤', 'When done? ✅', 'When start? ▶️', 'How long? ⏳'],
+      'Bathroom 🚻': ['Need to go now! ⚡', 'Help with bathroom 🙋', 'Wash hands 🧼', 'Need toilet paper 🧻', 'All done! ✅'],
+      'Hungry 🍕': ['Want pizza 🍕', 'Want snack 🍪', 'Want fruit 🍎', 'Want sandwich 🥪', 'Want chicken 🍗', 'Want pasta 🍝', 'Want cereal 🥣', 'Something else 🤔'],
+      'Tired 😴': ['Want to rest 😴', 'Want bed 🛏️', 'Want blanket 🧸', 'Carry me 🤗', 'Too much 😫', 'Quiet please 🤫'],
+      'Water 💧': ['Cold water 🧊', 'More water 💧', 'Juice please 🧃', 'Milk please 🥛', 'Drink with straw 🥤'],
+      'Play 🎮': ['Play iPad 📱', 'Play outside 🌳', 'Play with toys 🧸', 'Play game 🎮', 'Play with friend 👫', 'Play pretend 🎭', 'Play ball ⚽'],
+      'Music 🎵': ['This song! 🎵', 'Different song! 🔀', 'Louder 🔊', 'Quieter 🔉', 'Dance music! 💃', 'Calm music 😌', 'Sing along! 🎤'],
+      'TV 📺': ['This show! 📺', 'Different show! 🔀', 'Movie please 🎬', 'Cartoons! 🎨', 'Favorite show! ⭐', 'Turn off 📴'],
+      'Snack 🍪': ['Cookie 🍪', 'Crackers 🧂', 'Chips 🥔', 'Fruit 🍎', 'Yogurt 🥣', 'Something sweet 🍬', 'Something salty 🧂'],
+      'More time ⏳': ['More time iPad 📱', 'More time TV 📺', 'More time playing 🎮', 'More time outside 🌳', 'More time with friend 👫', 'More time movie 🎬', 'More time eating 🍽️', '5 more minutes ⏰'],
+      'Outside 🌳': ['Go to park 🏞️', 'Play in yard 🌿', 'Go for walk 🚶', 'Ride bike 🚲', 'Playground! 🛝', 'Look at sky ☁️'],
+      'Hug 🤗': ['Hug mommy 👩', 'Hug daddy 👨', 'Big hug! 🤗', 'Group hug! 👨‍👩‍👧', 'Hug stuffie 🧸', 'Need comfort 💛'],
+      'Scared 😰': ['Scared of dark 🌑', 'Scared of loud 🔊', 'Scared of that 👉', 'Don\'t leave me 🥺', 'Stay with me 💛', 'Hold my hand ✋'],
+      'Too loud 🔇': ['Turn it down 🔉', 'Too many people 👥', 'Need quiet 🤫', 'Cover ears 🙉', 'Move somewhere quiet 🚪'],
+      'Book 📖': ['Read to me 📖', 'This book! 📕', 'Different book 🔀', 'Favorite book ⭐', 'Look at pictures 🖼️', 'One more page! 📄']
+    };
+
     let state = {
       currentMood: 'everyday',
       lastPhrase: '',
@@ -810,7 +918,9 @@
       animationFrame: null,
       cameraReady: false,
       categorizedVoices: [],
-      aiAudioPlaying: false
+      aiAudioPlaying: false,
+      branchStack: [],
+      inBranch: false
     };
 
     const VOICE_LOOKUP = {
@@ -1067,38 +1177,96 @@
       createRipple(cx, cy);
       setTickerPhrase(phrase);
       speak(phrase);
+
+      if (BRANCHES[phrase]) {
+        state.branchStack.push(phrase);
+        state.inBranch = true;
+        showBranchBubbles(BRANCHES[phrase]);
+        updateBranchUI();
+      }
     }
 
-    function placeBubbles(mood) {
+    function showBranchBubbles(phrases) {
       const container = document.getElementById('bubbles-container');
-      const phrases = MOODS[mood].phrases;
       container.innerHTML = '';
+      layoutBubbles(container, phrases, true);
+    }
 
+    function updateBranchUI() {
+      const backBtn = document.getElementById('back-button');
+      const breadcrumb = document.getElementById('breadcrumb');
+
+      if (state.inBranch && state.branchStack.length > 0) {
+        backBtn.style.display = 'flex';
+        breadcrumb.style.display = 'flex';
+
+        const moodLabel = MOODS[state.currentMood].emoji + ' ' + MOODS[state.currentMood].label;
+        let html = `<span class="crumb-root">${moodLabel}</span>`;
+        state.branchStack.forEach((phrase, i) => {
+          const cleanPhrase = phrase.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim();
+          html += `<span class="crumb-sep"> › </span>`;
+          if (i === state.branchStack.length - 1) {
+            html += `<span class="crumb-current">${cleanPhrase}</span>`;
+          } else {
+            html += `<span>${cleanPhrase}</span>`;
+          }
+        });
+        breadcrumb.innerHTML = html;
+      } else {
+        backBtn.style.display = 'none';
+        breadcrumb.style.display = 'none';
+      }
+    }
+
+    window.goBackFromBranch = function() {
+      state.branchStack.pop();
+      if (state.branchStack.length === 0) {
+        state.inBranch = false;
+        placeBubbles(state.currentMood);
+        updateBranchUI();
+      } else {
+        const parentPhrase = state.branchStack[state.branchStack.length - 1];
+        if (BRANCHES[parentPhrase]) {
+          showBranchBubbles(BRANCHES[parentPhrase]);
+        } else {
+          state.branchStack = [];
+          state.inBranch = false;
+          placeBubbles(state.currentMood);
+        }
+        updateBranchUI();
+      }
+    };
+
+    function layoutBubbles(container, phrases, isBranch) {
       const cw = container.clientWidth;
       const ch = container.clientHeight;
       const positions = [];
-      const padding = 20;
+      const padding = isBranch ? 20 : 20;
+      const topOffset = isBranch ? 40 : 0;
 
       phrases.forEach((phrase, i) => {
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
+        if (BRANCHES[phrase]) {
+          bubble.classList.add('has-branch');
+        }
         bubble.textContent = phrase;
         bubble.style.animationDelay = `${i * 0.06}s, ${i * 0.06}s`;
 
         const tempSpan = document.createElement('span');
         tempSpan.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:20px;font-weight:700;padding:14px 28px;';
-        tempSpan.textContent = phrase;
+        tempSpan.textContent = phrase + (BRANCHES[phrase] ? ' ▸' : '');
         document.body.appendChild(tempSpan);
         const bw = tempSpan.offsetWidth + 4;
         const bh = tempSpan.offsetHeight + 4;
         tempSpan.remove();
 
-        let bestX = padding, bestY = padding;
+        let bestX = padding, bestY = padding + topOffset;
         let placed = false;
 
         for (let attempt = 0; attempt < 80; attempt++) {
           const tx = padding + Math.random() * (cw - bw - padding * 2);
-          const ty = padding + Math.random() * (ch - bh - padding * 2);
+          const ty = padding + topOffset + Math.random() * (ch - bh - padding * 2 - topOffset);
           let overlap = false;
           for (const pos of positions) {
             if (tx < pos.x + pos.w + 10 && tx + bw + 10 > pos.x &&
@@ -1117,7 +1285,7 @@
 
         if (!placed) {
           bestX = padding + Math.random() * (cw - bw - padding * 2);
-          bestY = padding + Math.random() * (ch - bh - padding * 2);
+          bestY = padding + topOffset + Math.random() * (ch - bh - padding * 2 - topOffset);
         }
 
         positions.push({ x: bestX, y: bestY, w: bw, h: bh });
@@ -1136,6 +1304,16 @@
 
         container.appendChild(bubble);
       });
+    }
+
+    function placeBubbles(mood) {
+      const container = document.getElementById('bubbles-container');
+      const phrases = MOODS[mood].phrases;
+      container.innerHTML = '';
+      state.branchStack = [];
+      state.inBranch = false;
+      updateBranchUI();
+      layoutBubbles(container, phrases, false);
     }
 
     function setMood(mood) {

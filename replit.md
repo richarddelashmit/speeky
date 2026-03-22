@@ -26,6 +26,7 @@ public/
 ## Key Features
 - **7 Mood States**: Happy, Curious, I Need Help, Excited, Silly, Wondering, Everyday
 - **~84 vocabulary phrases** across all mood states, displayed as floating bubbles
+- **Contextual phrase branching**: Tapping a bubble with a ▸ indicator drills into related follow-up phrases (mind-map style). ~30 phrases have branches with 5-8 contextual sub-options each. Back button + breadcrumb trail for navigation.
 - **Facial Expression Detection**: Smile, raised brows, frown, jaw open, squint, lip pucker
 - **Hand Gesture Detection**: Hand-on-chin triggers "Wondering" mood
 - **Mood-specific color palettes** applied to the entire interface
