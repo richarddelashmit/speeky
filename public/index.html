@@ -1071,11 +1071,10 @@
       if (state.aiAudioPlaying) return;
       state.aiAudioPlaying = true;
       try {
-        const cleanText = text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}\\u{20E3}]/gu, '').trim();
         const res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: cleanText || text, persona_id: state.selectedAiVoice })
+          body: JSON.stringify({ text: text, persona_id: state.selectedAiVoice })
         });
         if (!res.ok) throw new Error('TTS failed');
         const blob = await res.blob();
@@ -1106,12 +1105,17 @@
       speechSynthesis.speak(utt);
     }
 
+    function stripEmojis(text) {
+      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+    }
+
     function speak(text) {
       if (!state.speakEnabled) return;
+      const clean = stripEmojis(text) || text;
       if (state.voiceTab === 'ai' && state.aiVoicesAvailable && state.selectedAiVoice) {
-        speakWithAi(text);
+        speakWithAi(clean);
       } else {
-        speakWithDevice(text);
+        speakWithDevice(clean);
       }
     }
 
