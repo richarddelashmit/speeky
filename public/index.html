@@ -1074,8 +1074,13 @@
     <div class="setting-group">
       <h3>Voice Selection</h3>
       <div class="voice-tabs">
+        <button class="voice-tab" id="tab-elevenlabs" onclick="switchVoiceTab('elevenlabs')">ElevenLabs</button>
         <button class="voice-tab active" id="tab-ai" onclick="switchVoiceTab('ai')">AI Voices</button>
         <button class="voice-tab" id="tab-device" onclick="switchVoiceTab('device')">Device Voices</button>
+      </div>
+      <div class="voice-section" id="elevenlabs-voice-section" style="display:none;">
+        <div id="el-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking ElevenLabs...</div>
+        <div class="voice-list" id="el-voice-list"></div>
       </div>
       <div class="voice-section" id="ai-voice-section">
         <div id="ai-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking AI voices...</div>
@@ -1240,6 +1245,9 @@
       aiVoices: [],
       aiVoicesAvailable: false,
       selectedAiVoice: null,
+      elVoices: [],
+      elVoicesAvailable: false,
+      selectedElVoice: null,
       faceLandmarker: null,
       handLandmarker: null,
       videoStream: null,
@@ -1350,14 +1358,17 @@
 
     window.switchVoiceTab = function(tab) {
       state.voiceTab = tab;
+      document.getElementById('tab-elevenlabs').classList.toggle('active', tab === 'elevenlabs');
       document.getElementById('tab-ai').classList.toggle('active', tab === 'ai');
       document.getElementById('tab-device').classList.toggle('active', tab === 'device');
+      document.getElementById('elevenlabs-voice-section').style.display = tab === 'elevenlabs' ? '' : 'none';
       document.getElementById('ai-voice-section').style.display = tab === 'ai' ? '' : 'none';
       document.getElementById('device-voice-section').style.display = tab === 'device' ? '' : 'none';
     };
 
     async function loadAiVoices() {
       const statusEl = document.getElementById('ai-voice-status');
+      const elStatusEl = document.getElementById('el-voice-status');
       try {
         const [healthRes, voicesRes] = await Promise.all([
           fetch('/api/health'),
@@ -1365,18 +1376,38 @@
         ]);
         if (!healthRes.ok || !voicesRes.ok) throw new Error('API unavailable');
         const health = await healthRes.json();
-        if (!health.tts_available) throw new Error('TTS not configured');
         const data = await voicesRes.json();
-        state.aiVoices = data.voices;
-        state.aiVoicesAvailable = true;
-        if (state.aiVoices.length > 0 && !state.selectedAiVoice) {
-          state.selectedAiVoice = state.aiVoices[0].id;
+
+        if (health.tts_available) {
+          state.aiVoices = data.voices;
+          state.aiVoicesAvailable = true;
+          if (state.aiVoices.length > 0 && !state.selectedAiVoice) {
+            state.selectedAiVoice = state.aiVoices[0].id;
+          }
+          statusEl.textContent = `${state.aiVoices.length} AI voices available`;
+          renderAiVoiceList();
+        } else {
+          statusEl.textContent = 'AI voices unavailable';
         }
-        statusEl.textContent = `${state.aiVoices.length} AI voices available`;
-        renderAiVoiceList();
+
+        if (health.elevenlabs_available && data.elevenlabs_voices && data.elevenlabs_voices.length > 0) {
+          state.elVoices = data.elevenlabs_voices;
+          state.elVoicesAvailable = true;
+          if (!state.selectedElVoice) {
+            state.selectedElVoice = state.elVoices[0].id;
+          }
+          elStatusEl.textContent = `${state.elVoices.length} ElevenLabs voices available`;
+          renderElVoiceList();
+          switchVoiceTab('elevenlabs');
+        } else {
+          elStatusEl.textContent = 'ElevenLabs unavailable';
+          document.getElementById('tab-elevenlabs').style.display = 'none';
+        }
       } catch (e) {
         state.aiVoicesAvailable = false;
         statusEl.textContent = 'AI voices unavailable — using device voices';
+        elStatusEl.textContent = 'ElevenLabs unavailable';
+        document.getElementById('tab-elevenlabs').style.display = 'none';
         switchVoiceTab('device');
       }
     }
@@ -1395,10 +1426,64 @@
       }).join('');
     }
 
+    function renderElVoiceList() {
+      const list = document.getElementById('el-voice-list');
+      list.innerHTML = state.elVoices.map((v) => {
+        const isSelected = state.selectedElVoice === v.id;
+        return `<div class="voice-item ${isSelected ? 'selected' : ''}" onclick="window._selectElVoice('${v.id}')">
+          <div>
+            <div class="voice-name">${v.name}</div>
+            <div class="voice-meta">${v.gender} · ${v.age} · ${v.description}</div>
+          </div>
+          ${isSelected ? '<span style="font-size:18px">✓</span>' : ''}
+        </div>`;
+      }).join('');
+    }
+
     window._selectAiVoice = function(id) {
       state.selectedAiVoice = id;
       renderAiVoiceList();
     };
+
+    window._selectElVoice = function(id) {
+      state.selectedElVoice = id;
+      renderElVoiceList();
+    };
+
+    async function speakWithElevenLabs(text) {
+      if (state.aiAudioPlaying) return;
+      state.aiAudioPlaying = true;
+      try {
+        const res = await fetch('/api/tts/elevenlabs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, voice_id: state.selectedElVoice })
+        });
+        if (!res.ok) throw new Error('ElevenLabs TTS failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.onended = () => {
+          state.aiAudioPlaying = false;
+          URL.revokeObjectURL(url);
+        };
+        audio.onerror = () => {
+          state.aiAudioPlaying = false;
+          URL.revokeObjectURL(url);
+        };
+        try {
+          await audio.play();
+        } catch (playErr) {
+          state.aiAudioPlaying = false;
+          URL.revokeObjectURL(url);
+          speakWithDevice(text);
+        }
+      } catch (e) {
+        state.aiAudioPlaying = false;
+        console.warn('ElevenLabs TTS failed, falling back:', e);
+        speakWithDevice(text);
+      }
+    }
 
     async function speakWithAi(text) {
       if (state.aiAudioPlaying) return;
@@ -1445,7 +1530,9 @@
     function speak(text) {
       if (!state.speakEnabled) return;
       const clean = stripEmojis(text) || text;
-      if (state.voiceTab === 'ai' && state.aiVoicesAvailable && state.selectedAiVoice) {
+      if (state.voiceTab === 'elevenlabs' && state.elVoicesAvailable && state.selectedElVoice) {
+        speakWithElevenLabs(clean);
+      } else if (state.voiceTab === 'ai' && state.aiVoicesAvailable && state.selectedAiVoice) {
         speakWithAi(clean);
       } else {
         speakWithDevice(clean);

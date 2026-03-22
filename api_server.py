@@ -16,6 +16,90 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+ELEVENLABS_VOICES = {
+    "el_jessica": {
+        "name": "Jessica",
+        "voice_id": "cgSgspJ2msm6clMCkdW9",
+        "age": "Young",
+        "gender": "Female",
+        "description": "Playful, bright, warm"
+    },
+    "el_lily": {
+        "name": "Lily",
+        "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+        "age": "Young",
+        "gender": "Female",
+        "description": "Velvety, confident, British"
+    },
+    "el_alice": {
+        "name": "Alice",
+        "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+        "age": "Adult",
+        "gender": "Female",
+        "description": "Clear, engaging, educator"
+    },
+    "el_matilda": {
+        "name": "Matilda",
+        "voice_id": "XrExE9yKIg1WjnnlVkGX",
+        "age": "Adult",
+        "gender": "Female",
+        "description": "Knowledgeable, upbeat"
+    },
+    "el_charlie": {
+        "name": "Charlie",
+        "voice_id": "IKne3meq5aSn9XLyUdCD",
+        "age": "Young",
+        "gender": "Male",
+        "description": "Confident, energetic"
+    },
+    "el_will": {
+        "name": "Will",
+        "voice_id": "bIHbv24MWmeRgasZH58o",
+        "age": "Young",
+        "gender": "Male",
+        "description": "Relaxed, optimistic, chill"
+    },
+    "el_liam": {
+        "name": "Liam",
+        "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+        "age": "Young",
+        "gender": "Male",
+        "description": "Energetic, social, confident"
+    },
+    "el_river": {
+        "name": "River",
+        "voice_id": "SAz9YHcvj6GT2YYXdXww",
+        "age": "Adult",
+        "gender": "Neutral",
+        "description": "Relaxed, calm, informative"
+    },
+    "el_bella": {
+        "name": "Bella",
+        "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+        "age": "Adult",
+        "gender": "Female",
+        "description": "Professional, bright, warm"
+    },
+    "el_chris": {
+        "name": "Chris",
+        "voice_id": "iP95p4xoKVk53GoZ742B",
+        "age": "Adult",
+        "gender": "Male",
+        "description": "Charming, down-to-earth"
+    }
+}
+
+
+def get_elevenlabs_client():
+    api_key = os.environ.get("ELEVENLABS_API_KEY")
+    if not api_key:
+        return None
+    try:
+        from elevenlabs import ElevenLabs
+        return ElevenLabs(api_key=api_key)
+    except ImportError:
+        return None
+
 PERSONAS = {
     "sunny": {
         "name": "Sunny",
@@ -119,15 +203,33 @@ def get_openai_client():
 @app.get("/api/health")
 async def health():
     client = get_openai_client()
+    el_client = get_elevenlabs_client()
     return {
         "status": "ok",
         "tts_available": client is not None,
-        "personas_count": len(PERSONAS)
+        "elevenlabs_available": el_client is not None,
+        "personas_count": len(PERSONAS),
+        "elevenlabs_count": len(ELEVENLABS_VOICES) if el_client else 0
     }
 
 
 @app.get("/api/voices")
 async def list_voices():
+    el_available = get_elevenlabs_client() is not None
+    el_voices = []
+    if el_available:
+        el_voices = [
+            {
+                "id": vid,
+                "name": v["name"],
+                "age": v["age"],
+                "gender": v["gender"],
+                "description": v["description"],
+                "provider": "elevenlabs"
+            }
+            for vid, v in ELEVENLABS_VOICES.items()
+        ]
+
     return {
         "voices": [
             {
@@ -135,10 +237,12 @@ async def list_voices():
                 "name": p["name"],
                 "age": p["age"],
                 "gender": p["gender"],
-                "description": p["description"]
+                "description": p["description"],
+                "provider": "openai"
             }
             for pid, p in PERSONAS.items()
-        ]
+        ],
+        "elevenlabs_voices": el_voices
     }
 
 
@@ -185,6 +289,46 @@ async def text_to_speech(req: TTSRequest):
         raise
     except Exception as e:
         print(f"TTS error: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate speech audio")
+
+
+class ElevenLabsTTSRequest(BaseModel):
+    text: str
+    voice_id: str
+
+
+@app.post("/api/tts/elevenlabs")
+async def elevenlabs_tts(req: ElevenLabsTTSRequest):
+    client = get_elevenlabs_client()
+    if not client:
+        raise HTTPException(status_code=503, detail="ElevenLabs not configured")
+
+    voice_entry = None
+    for vid, v in ELEVENLABS_VOICES.items():
+        if vid == req.voice_id:
+            voice_entry = v
+            break
+
+    if not voice_entry:
+        raise HTTPException(status_code=400, detail=f"Unknown voice: {req.voice_id}")
+
+    try:
+        audio_generator = client.text_to_speech.convert(
+            voice_id=voice_entry["voice_id"],
+            text=req.text,
+            model_id="eleven_turbo_v2_5",
+            output_format="mp3_44100_128"
+        )
+
+        audio_bytes = b"".join(audio_generator)
+
+        return StreamingResponse(
+            io.BytesIO(audio_bytes),
+            media_type="audio/mpeg",
+            headers={"Content-Disposition": "inline"}
+        )
+    except Exception as e:
+        print(f"ElevenLabs TTS error: {e}")
         raise HTTPException(status_code=500, detail="Failed to generate speech audio")
 
 

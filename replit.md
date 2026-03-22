@@ -8,7 +8,7 @@ MoodBurst is a lightweight, single-screen AAC (Augmentative and Alternative Comm
 - **Server**: Express.js static file server (`server.js`) on port 5000, proxies `/api/*` to FastAPI backend
 - **Backend**: Python FastAPI (`api_server.py`) on port 8000, spawned as child process of Express server
 - **ML**: Google MediaPipe Tasks Vision v0.10.14 loaded via CDN for real-time face and hand detection
-- **TTS**: Web Speech API for device voices + OpenAI `gpt-audio-mini` for AI cloud voices (11 personas)
+- **TTS**: Web Speech API for device voices + OpenAI `gpt-audio-mini` for AI cloud voices (11 personas) + ElevenLabs TTS (10 curated voices via `eleven_turbo_v2_5` model)
 - **PWA**: Service worker (`public/sw.js`) and manifest (`public/manifest.json`) for offline/home-screen use
 
 ## File Structure
@@ -37,9 +37,10 @@ public/
 - **Settings panel** with speak toggle, camera preview, voice picker (AI + Device tabs), gesture guide
 
 ## Backend API Endpoints
-- `GET /api/health` - Health check, reports TTS availability
-- `GET /api/voices` - Lists all 11 AI voice personas with metadata
-- `POST /api/tts` - Generates speech audio (JSON body: `{text, persona_id}`, returns MP3)
+- `GET /api/health` - Health check, reports TTS & ElevenLabs availability
+- `GET /api/voices` - Lists all AI voice personas + ElevenLabs voices with metadata
+- `POST /api/tts` - Generates speech via OpenAI (JSON body: `{text, persona_id}`, returns MP3)
+- `POST /api/tts/elevenlabs` - Generates speech via ElevenLabs (JSON body: `{text, voice_id}`, returns MP3)
 
 ## Technical Notes
 - Express server spawns the FastAPI backend as a child process and proxies `/api/*` requests
