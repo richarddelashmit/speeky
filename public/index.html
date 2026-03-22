@@ -1496,6 +1496,11 @@
       if (BRANCHES[phrase]) {
         state.branchStack.push(phrase);
         state.inBranch = true;
+        if (state.pendingMoodTimer) {
+          clearTimeout(state.pendingMoodTimer);
+          state.pendingMoodTimer = null;
+          state.pendingMood = null;
+        }
         showBranchBubbles(BRANCHES[phrase]);
         updateBranchUI();
       }
@@ -1732,6 +1737,8 @@
     }
 
     function handleDetectedMood(mood) {
+      if (state.inBranch) return;
+
       if (mood === state.currentMood) {
         state.pendingMood = null;
         if (state.pendingMoodTimer) {
