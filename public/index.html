@@ -1590,24 +1590,23 @@
       }
     };
 
+    let layoutGeneration = 0;
+
     function layoutBubbles(container, phrases, isBranch) {
+      const thisGen = ++layoutGeneration;
       const cw = container.clientWidth;
       const ch = container.clientHeight;
       const count = phrases.length;
+
+      if (count < 1) return;
 
       const topOffset = isBranch ? 40 : 0;
       const availH = ch - topOffset;
       const cx = cw / 2;
       const cy = topOffset + availH / 2;
 
-      const maxRadius = Math.min(cw, availH) * 0.40;
-      const radius = Math.max(100, Math.min(maxRadius, Math.max(cw, availH) * 0.35));
-
       state.currentPhrases = phrases;
       state.highlightedIndex = 0;
-      state.circleRadius = radius;
-      state.circleCx = cx;
-      state.circleCy = cy;
       state.bubbleCount = count;
 
       const slider = document.getElementById('phrase-slider');
@@ -1618,44 +1617,30 @@
       slider.dataset.count = count;
       slider.dataset.mid = mid;
 
-      const ringRadius = radius * 0.72;
-      const svgSize = (ringRadius + 20) * 2;
-      const oldRing = document.getElementById('selection-ring');
-      if (oldRing) oldRing.remove();
+      if (count === 1) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.dataset.index = 0;
+        bubble.textContent = phrases[0];
+        bubble.style.left = cx + 'px';
+        bubble.style.top = cy + 'px';
+        container.appendChild(bubble);
+        setTimeout(() => {
+          bubble.classList.add('visible');
+          bubble.classList.add('highlighted');
+        }, 10);
+        bubble.addEventListener('pointerup', (e) => {
+          e.preventDefault();
+          onBubbleTap(phrases[0], e);
+        });
+        state.circleRadius = 0;
+        state.circleCx = cx;
+        state.circleCy = cy;
+        return;
+      }
 
-      const svgNS = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(svgNS, 'svg');
-      svg.id = 'selection-ring';
-      svg.setAttribute('width', svgSize);
-      svg.setAttribute('height', svgSize);
-      svg.style.left = (cx - svgSize / 2) + 'px';
-      svg.style.top = (cy - svgSize / 2) + 'px';
-
-      const svgCenter = svgSize / 2;
-
-      const ring = document.createElementNS(svgNS, 'circle');
-      ring.setAttribute('cx', svgCenter);
-      ring.setAttribute('cy', svgCenter);
-      ring.setAttribute('r', ringRadius);
-      svg.appendChild(ring);
-
-      const arrowSize = 14;
-      const arrowTipR = ringRadius + arrowSize;
-      const arrow = document.createElementNS(svgNS, 'polygon');
-      arrow.classList.add('pointer-arrow');
-      const tipX = svgCenter;
-      const tipY = svgCenter - arrowTipR;
-      const baseLeftX = svgCenter - arrowSize * 0.6;
-      const baseLeftY = svgCenter - ringRadius + 2;
-      const baseRightX = svgCenter + arrowSize * 0.6;
-      const baseRightY = svgCenter - ringRadius + 2;
-      arrow.setAttribute('points', `${tipX},${tipY} ${baseLeftX},${baseLeftY} ${baseRightX},${baseRightY}`);
-      svg.appendChild(arrow);
-
-      svg.style.transform = 'rotate(0deg)';
-      svg.style.transformOrigin = `${svgCenter}px ${svgCenter}px`;
-      container.appendChild(svg);
-
+      const bubbleEls = [];
+      const bubbleSizes = [];
       phrases.forEach((phrase, i) => {
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
@@ -1664,30 +1649,131 @@
           bubble.classList.add('has-branch');
         }
         bubble.textContent = phrase;
+        bubble.style.left = '-9999px';
+        bubble.style.top = '-9999px';
+        bubble.style.opacity = '0';
+        bubble.style.transform = 'translate(-50%, -50%) scale(1)';
+        container.appendChild(bubble);
+        bubbleEls.push(bubble);
+      });
 
-        const angle = (2 * Math.PI * i / count) - Math.PI / 2;
-        const bx = cx + radius * Math.cos(angle);
-        const by = cy + radius * Math.sin(angle);
+      requestAnimationFrame(() => {
+        if (thisGen !== layoutGeneration) return;
 
-        bubble.style.left = bx + 'px';
-        bubble.style.top = by + 'px';
-
-        bubble.addEventListener('pointerup', (e) => {
-          e.preventDefault();
-          const idx = parseInt(bubble.dataset.index);
-          highlightBubble(idx);
-          document.getElementById('phrase-slider').value = indexToSlider(idx);
-          onBubbleTap(phrase, e);
+        bubbleEls.forEach((b) => {
+          bubbleSizes.push({ w: b.offsetWidth, h: b.offsetHeight });
         });
 
-        container.appendChild(bubble);
+        let maxBubbleW = 0;
+        let maxBubbleH = 0;
+        bubbleSizes.forEach((s) => {
+          if (s.w > maxBubbleW) maxBubbleW = s.w;
+          if (s.h > maxBubbleH) maxBubbleH = s.h;
+        });
 
-        setTimeout(() => {
-          bubble.classList.add('visible');
-          if (i === 0) {
-            bubble.classList.add('highlighted');
+        const highlightScale = 1.35;
+        const gap = 10;
+        const fitLimit = (Math.min(cw, availH) / 2) - 20;
+
+        let fontSize = 16;
+        let padV = 12;
+        let padH = 22;
+        let radius;
+
+        for (let attempt = 0; attempt < 5; attempt++) {
+          let measuredMax = 0;
+          bubbleEls.forEach((b) => {
+            const w = b.offsetWidth;
+            if (w > measuredMax) measuredMax = w;
+          });
+
+          const chordNeeded = (measuredMax * highlightScale) + gap;
+          const sinAngle = Math.sin(Math.PI / count);
+          const minR = chordNeeded / (2 * sinAngle);
+
+          if (minR <= fitLimit) {
+            radius = Math.max(minR, 100);
+            break;
           }
-        }, i * 40);
+
+          fontSize = Math.max(11, fontSize - 1);
+          padV = Math.max(6, padV - 1);
+          padH = Math.max(12, padH - 2);
+          bubbleEls.forEach((b) => {
+            b.style.fontSize = fontSize + 'px';
+            b.style.padding = padV + 'px ' + padH + 'px';
+          });
+          radius = fitLimit;
+        }
+
+        if (!radius) radius = fitLimit;
+
+        state.circleRadius = radius;
+        state.circleCx = cx;
+        state.circleCy = cy;
+
+        const ringRadius = radius * 0.72;
+        const svgSize = (ringRadius + 20) * 2;
+        const oldRing = document.getElementById('selection-ring');
+        if (oldRing) oldRing.remove();
+
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.id = 'selection-ring';
+        svg.setAttribute('width', svgSize);
+        svg.setAttribute('height', svgSize);
+        svg.style.left = (cx - svgSize / 2) + 'px';
+        svg.style.top = (cy - svgSize / 2) + 'px';
+
+        const svgCenter = svgSize / 2;
+
+        const ring = document.createElementNS(svgNS, 'circle');
+        ring.setAttribute('cx', svgCenter);
+        ring.setAttribute('cy', svgCenter);
+        ring.setAttribute('r', ringRadius);
+        svg.appendChild(ring);
+
+        const arrowSize = 14;
+        const arrowTipR = ringRadius + arrowSize;
+        const arrow = document.createElementNS(svgNS, 'polygon');
+        arrow.classList.add('pointer-arrow');
+        const tipX = svgCenter;
+        const tipY = svgCenter - arrowTipR;
+        const baseLeftX = svgCenter - arrowSize * 0.6;
+        const baseLeftY = svgCenter - ringRadius + 2;
+        const baseRightX = svgCenter + arrowSize * 0.6;
+        const baseRightY = svgCenter - ringRadius + 2;
+        arrow.setAttribute('points', `${tipX},${tipY} ${baseLeftX},${baseLeftY} ${baseRightX},${baseRightY}`);
+        svg.appendChild(arrow);
+
+        svg.style.transform = 'rotate(0deg)';
+        svg.style.transformOrigin = `${svgCenter}px ${svgCenter}px`;
+        container.appendChild(svg);
+
+        bubbleEls.forEach((bubble, i) => {
+          const angle = (2 * Math.PI * i / count) - Math.PI / 2;
+          const bx = cx + radius * Math.cos(angle);
+          const by = cy + radius * Math.sin(angle);
+          bubble.style.left = bx + 'px';
+          bubble.style.top = by + 'px';
+          bubble.style.removeProperty('transform');
+          bubble.style.removeProperty('opacity');
+
+          bubble.addEventListener('pointerup', (e) => {
+            e.preventDefault();
+            const idx = parseInt(bubble.dataset.index);
+            highlightBubble(idx);
+            document.getElementById('phrase-slider').value = indexToSlider(idx);
+            onBubbleTap(phrases[idx], e);
+          });
+
+          setTimeout(() => {
+            bubble.classList.add('visible');
+            if (i === 0) {
+              bubble.classList.add('highlighted');
+            }
+          }, 10 + i * 40);
+        });
       });
     }
 

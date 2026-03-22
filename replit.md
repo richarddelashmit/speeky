@@ -50,7 +50,7 @@ public/
 - MediaPipe tries GPU delegate first, falls back to CPU if WebGL unavailable
 - Camera access required for expression detection; graceful fallback to demo mode
 - Voice categorization uses a curated lookup table of known system voice names
-- Bubble placement uses circular layout with trigonometric positioning; slider at bottom for selection
+- Bubble placement uses circular layout with measure-then-position approach: bubbles rendered off-screen first, measured via rAF, then radius computed using chord formula with highlight-scale factor (1.35×). Iterative font/padding shrink (up to 5 attempts) if bubbles don't fit. Layout generation token prevents stale rAF races.
 - Slider midpoint = 12 o'clock, both extremes = 6 o'clock; right = clockwise, left = counter-clockwise
 - SVG selection ring with arrow pointer inside bubble circle rotates to track highlighted bubble
 - Highlighted bubble gets scale/glow effect via `.highlighted` class

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moodburst-v11';
+const CACHE_NAME = 'moodburst-v13';
 const ASSETS = [
   '/',
   '/index.html',
