@@ -462,26 +462,32 @@
       font-size: 14px;
     }
 
+    #slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 600px;
+      justify-content: center;
+    }
+
     #back-button {
-      position: fixed;
-      bottom: 18px;
-      left: 16px;
       background: rgba(0,0,0,0.35);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255,255,255,0.2);
       color: #fff;
       border-radius: 24px;
-      padding: 8px 20px 8px 14px;
-      font-size: 15px;
+      padding: 8px 16px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      z-index: 101;
       display: none;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       transition: all 0.3s ease;
-      animation: bubbleAppear 0.3s ease forwards;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     #back-button:active {
@@ -489,7 +495,7 @@
     }
 
     #back-button .back-arrow {
-      font-size: 18px;
+      font-size: 16px;
     }
 
     #breadcrumb {
@@ -1024,13 +1030,15 @@
       <span id="ticker-hint">tap to repeat</span>
     </div>
 
-    <button id="back-button" onclick="goBackFromBranch()"><span class="back-arrow">←</span> Back</button>
     <div id="breadcrumb"></div>
     <div id="bubbles-container"></div>
 
     <div id="phrase-slider-container">
       <div id="phrase-slider-label">slide to choose</div>
-      <input type="range" id="phrase-slider" min="0" max="0" value="0" oninput="onSliderInput(this.value)">
+      <div id="slider-row">
+        <button id="back-button" onclick="goBackFromBranch()"><span class="back-arrow">←</span> Back</button>
+        <input type="range" id="phrase-slider" min="0" max="0" value="0" oninput="onSliderInput(this.value)">
+      </div>
     </div>
 
     <div id="mood-indicator">
