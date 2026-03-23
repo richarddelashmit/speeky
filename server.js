@@ -95,8 +95,8 @@ app.post('/api/tts', async (req, res) => {
       modalities: ['text', 'audio'],
       audio: { voice: persona.voice, format: 'mp3' },
       messages: [
-        { role: 'system', content: persona.instruction },
-        { role: 'user', content: `Say exactly this phrase out loud, nothing else: ${text}` }
+        { role: 'system', content: persona.instruction + ' IMPORTANT: You are a text-to-speech engine. Pronounce every word clearly and naturally. Do not spell out letters individually. Do not add any words. Just speak the exact phrase given.' },
+        { role: 'user', content: `Read this aloud naturally as one complete phrase: "${text}"` }
       ]
     });
 
