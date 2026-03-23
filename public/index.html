@@ -1071,15 +1071,15 @@
     <div class="setting-group">
       <h3>Voice Selection</h3>
       <div class="voice-tabs">
-        <button class="voice-tab" id="tab-elevenlabs" onclick="switchVoiceTab('elevenlabs')">ElevenLabs</button>
-        <button class="voice-tab active" id="tab-ai" onclick="switchVoiceTab('ai')">AI Voices</button>
+        <button class="voice-tab active" id="tab-elevenlabs" onclick="switchVoiceTab('elevenlabs')">ElevenLabs</button>
+        <button class="voice-tab" id="tab-ai" onclick="switchVoiceTab('ai')">AI Voices</button>
         <button class="voice-tab" id="tab-device" onclick="switchVoiceTab('device')">Device Voices</button>
       </div>
-      <div class="voice-section" id="elevenlabs-voice-section" style="display:none;">
+      <div class="voice-section" id="elevenlabs-voice-section">
         <div id="el-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking ElevenLabs...</div>
         <div class="voice-list" id="el-voice-list"></div>
       </div>
-      <div class="voice-section" id="ai-voice-section">
+      <div class="voice-section" id="ai-voice-section" style="display:none;">
         <div id="ai-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking AI voices...</div>
         <div class="voice-list" id="ai-voice-list"></div>
       </div>
@@ -1247,13 +1247,13 @@
       pitch: 1.0,
       selectedVoice: null,
       voiceFilter: 'all',
-      voiceTab: 'ai',
+      voiceTab: 'elevenlabs',
       aiVoices: [],
       aiVoicesAvailable: false,
       selectedAiVoice: null,
       elVoices: [],
       elVoicesAvailable: false,
-      selectedElVoice: null,
+      selectedElVoice: 'el_liam',
       faceLandmarker: null,
       handLandmarker: null,
       videoStream: null,
