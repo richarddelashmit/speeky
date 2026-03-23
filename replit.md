@@ -1,7 +1,7 @@
-# MoodBurst - Expression-Driven AAC App
+# Speeky - Expression-Driven AAC App
 
 ## Overview
-MoodBurst is a lightweight, single-screen AAC (Augmentative and Alternative Communication) web application designed for non-speaking children. It uses on-device facial expression and hand gesture detection to infer the user's emotional state and instantly surfaces contextually relevant vocabulary as floating "bubbles."
+Speeky is a lightweight, single-screen AAC (Augmentative and Alternative Communication) web application designed for non-speaking children. It uses on-device facial expression and hand gesture detection to infer the user's emotional state and instantly surfaces contextually relevant vocabulary as floating "bubbles."
 
 ## Architecture
 - **Frontend**: Vanilla JavaScript (ES Modules), HTML, and CSS in a single `public/index.html` file

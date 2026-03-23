@@ -1,6 +1,6 @@
 {
-  "name": "MoodBurst",
-  "short_name": "MoodBurst",
+  "name": "Speeky",
+  "short_name": "Speeky",
   "description": "Expression-driven AAC communication app",
   "start_url": "/",
   "display": "standalone",

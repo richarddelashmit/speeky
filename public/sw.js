@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moodburst-v25';
+const CACHE_NAME = 'speeky-v1';
 const ASSETS = [
   '/',
   '/index.html',

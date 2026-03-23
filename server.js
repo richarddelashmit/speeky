@@ -159,5 +159,5 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`MoodBurst server running on port ${PORT}`);
+  console.log(`Speeky server running on port ${PORT}`);
 });
