@@ -578,11 +578,15 @@
       width: 208px;
       height: 156px;
       border-radius: 16px;
-      overflow: hidden;
+      overflow: visible;
       border: 3px solid rgba(255,255,255,0.3);
       z-index: 90;
       display: none;
       box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      min-width: 120px;
+      min-height: 90px;
+      max-width: 480px;
+      max-height: 360px;
     }
 
     #camera-preview.visible { display: block; }
@@ -591,6 +595,35 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transform: scaleX(-1);
+      border-radius: 13px;
+    }
+
+    #camera-resize-handle {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 24px;
+      height: 24px;
+      cursor: nwse-resize;
+      z-index: 91;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.4);
+      border-radius: 8px 0 8px 0;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    #camera-resize-handle:hover, #camera-resize-handle:active {
+      opacity: 1;
+    }
+
+    #camera-resize-handle::after {
+      content: '⤡';
+      color: #fff;
+      font-size: 14px;
       transform: scaleX(-1);
     }
 
@@ -1047,6 +1080,7 @@
     </div>
 
     <div id="camera-preview" class="visible">
+      <div id="camera-resize-handle"></div>
       <video id="preview-video" autoplay playsinline muted></video>
     </div>
 
@@ -2300,6 +2334,50 @@
         }
       }
     }
+
+    (function() {
+      const handle = document.getElementById('camera-resize-handle');
+      const preview = document.getElementById('camera-preview');
+      let resizing = false;
+      let startX, startY, startW, startH;
+
+      function onStart(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        resizing = true;
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        startW = preview.offsetWidth;
+        startH = preview.offsetHeight;
+        document.body.style.userSelect = 'none';
+      }
+
+      function onMove(e) {
+        if (!resizing) return;
+        e.preventDefault();
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = startX - pt.clientX;
+        const dy = startY - pt.clientY;
+        const delta = Math.max(dx, dy);
+        let newW = Math.min(480, Math.max(120, startW + delta));
+        let newH = newW * 0.75;
+        preview.style.width = newW + 'px';
+        preview.style.height = newH + 'px';
+      }
+
+      function onEnd() {
+        resizing = false;
+        document.body.style.userSelect = '';
+      }
+
+      handle.addEventListener('mousedown', onStart);
+      handle.addEventListener('touchstart', onStart, { passive: false });
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('mouseup', onEnd);
+      document.addEventListener('touchend', onEnd);
+    })();
 
     init();
   </script>
