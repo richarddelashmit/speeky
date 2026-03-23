@@ -1156,7 +1156,7 @@
       <div class="gesture-guide">
         <div class="gesture-item"><span class="gesture-emoji">😊</span><div class="gesture-info"><h4>Happy!</h4><p>Smile with both sides of mouth</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">😲</span><div class="gesture-info"><h4>Curious!</h4><p>Raise both eyebrows</p></div></div>
-        <div class="gesture-item"><span class="gesture-emoji">😟</span><div class="gesture-info"><h4>I need help</h4><p>Frown + brow down</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">😟</span><div class="gesture-info"><h4>I need help</h4><p>Touch ear or side of face</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">😤</span><div class="gesture-info"><h4>Frustrated!</h4><p>Furrowed brows + nose scrunch or tight lips</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">🤩</span><div class="gesture-info"><h4>Excited!</h4><p>Open jaw wide</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">😜</span><div class="gesture-info"><h4>Silly!</h4><p>Squint eyes + puff cheeks</p></div></div>
@@ -1947,15 +1947,41 @@
         const hand = handLandmarks[0];
         const face = faceLandmarks[0];
         const chin = face[152];
+        const leftEar = face[234];
+        const rightEar = face[454];
+        const leftTemple = face[127];
+        const rightTemple = face[356];
         if (chin) {
           const indexTip = hand[8];
           const thumbTip = hand[4];
           const wrist = hand[0];
           const handCenterY = (indexTip.y + thumbTip.y + wrist.y) / 3;
           const handCenterX = (indexTip.x + thumbTip.x + wrist.x) / 3;
-          const dist = Math.sqrt(Math.pow(handCenterX - chin.x, 2) + Math.pow(handCenterY - chin.y, 2));
-          if (dist < 0.15) {
+
+          const chinDist = Math.sqrt(Math.pow(handCenterX - chin.x, 2) + Math.pow(handCenterY - chin.y, 2));
+          if (chinDist < 0.15) {
             return 'wondering';
+          }
+
+          let nearEar = false;
+          if (leftEar) {
+            const dL = Math.sqrt(Math.pow(handCenterX - leftEar.x, 2) + Math.pow(handCenterY - leftEar.y, 2));
+            if (dL < 0.18) nearEar = true;
+          }
+          if (rightEar) {
+            const dR = Math.sqrt(Math.pow(handCenterX - rightEar.x, 2) + Math.pow(handCenterY - rightEar.y, 2));
+            if (dR < 0.18) nearEar = true;
+          }
+          if (leftTemple) {
+            const dLT = Math.sqrt(Math.pow(handCenterX - leftTemple.x, 2) + Math.pow(handCenterY - leftTemple.y, 2));
+            if (dLT < 0.15) nearEar = true;
+          }
+          if (rightTemple) {
+            const dRT = Math.sqrt(Math.pow(handCenterX - rightTemple.x, 2) + Math.pow(handCenterY - rightTemple.y, 2));
+            if (dRT < 0.15) nearEar = true;
+          }
+          if (nearEar) {
+            return 'need';
           }
         }
       }
@@ -2001,8 +2027,6 @@
       if (frownAvg > 0.25 && browDownAvg > 0.2 && noseSneerAvg > 0.12) return 'frustrated';
       if (frownAvg > 0.35 && smileL < 0.15 && smileR < 0.15) return 'frustrated';
 
-      if (frownAvg > 0.2 && (browDownL > 0.15 || browDownR > 0.15)) return 'need';
-      if (mouthFrownL > 0.2 && mouthFrownR > 0.2 && smileL < 0.2 && smileR < 0.2) return 'need';
       if (jawOpen > 0.5) return 'excited';
       if (smileL > 0.5 && smileR > 0.5) return 'happy';
       if (browInnerUp > 0.4 && (browOuterUpL > 0.3 || browOuterUpR > 0.3)) return 'curious';
