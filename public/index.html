@@ -1996,11 +1996,13 @@
       const noseSneerAvg = (noseWrinkleL + noseWrinkleR) / 2;
       const mouthPressAvg = (mouthPressL + mouthPressR) / 2;
 
-      if (browDownAvg > 0.35 && (noseSneerAvg > 0.25 || (frownAvg > 0.3 && eyeSquintL > 0.3 && eyeSquintR > 0.3))) return 'frustrated';
-      if (browDownAvg > 0.4 && mouthPressAvg > 0.3 && smileL < 0.15 && smileR < 0.15) return 'frustrated';
-      if (frownAvg > 0.4 && browDownAvg > 0.3 && noseSneerAvg > 0.2) return 'frustrated';
+      if (browDownAvg > 0.25 && (noseSneerAvg > 0.15 || (frownAvg > 0.2 && eyeSquintL > 0.2 && eyeSquintR > 0.2))) return 'frustrated';
+      if (browDownAvg > 0.3 && mouthPressAvg > 0.2 && smileL < 0.2 && smileR < 0.2) return 'frustrated';
+      if (frownAvg > 0.25 && browDownAvg > 0.2 && noseSneerAvg > 0.12) return 'frustrated';
+      if (frownAvg > 0.35 && smileL < 0.15 && smileR < 0.15) return 'frustrated';
 
-      if (mouthFrownL > 0.3 && mouthFrownR > 0.3 && (browDownL > 0.3 || browDownR > 0.3)) return 'need';
+      if (frownAvg > 0.2 && (browDownL > 0.15 || browDownR > 0.15)) return 'need';
+      if (mouthFrownL > 0.2 && mouthFrownR > 0.2 && smileL < 0.2 && smileR < 0.2) return 'need';
       if (jawOpen > 0.5) return 'excited';
       if (smileL > 0.5 && smileR > 0.5) return 'happy';
       if (browInnerUp > 0.4 && (browOuterUpL > 0.3 || browOuterUpR > 0.3)) return 'curious';
