@@ -45,6 +45,7 @@
     .mood-excited { --bg-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); --accent: #f093fb; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.4); }
     .mood-silly { --bg-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); --accent: #43e97b; --bubble-bg: rgba(0,0,0,0.15); --bubble-border: rgba(0,0,0,0.2); --bubble-text: #1a1a2e; }
     .mood-wondering { --bg-gradient: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); --accent: #a18cd1; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.35); }
+    .mood-frustrated { --bg-gradient: linear-gradient(135deg, #d63031 0%, #e17055 50%, #fdcb6e 100%); --accent: #d63031; --bubble-bg: rgba(255,255,255,0.28); --bubble-border: rgba(255,255,255,0.4); }
     .mood-everyday { --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); --accent: #6c5ce7; --bubble-bg: rgba(255,255,255,0.22); --bubble-border: rgba(255,255,255,0.3); }
 
     body[class*="theme-"]::after {
@@ -1148,6 +1149,7 @@
         <div class="gesture-item"><span class="gesture-emoji">😊</span><div class="gesture-info"><h4>Happy!</h4><p>Smile with both sides of mouth</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">😲</span><div class="gesture-info"><h4>Curious!</h4><p>Raise both eyebrows</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">😟</span><div class="gesture-info"><h4>I need help</h4><p>Frown + brow down</p></div></div>
+        <div class="gesture-item"><span class="gesture-emoji">😤</span><div class="gesture-info"><h4>Frustrated!</h4><p>Furrowed brows + nose scrunch or tight lips</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">🤩</span><div class="gesture-info"><h4>Excited!</h4><p>Open jaw wide</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">😜</span><div class="gesture-info"><h4>Silly!</h4><p>Squint eyes + puff cheeks</p></div></div>
         <div class="gesture-item"><span class="gesture-emoji">🤔</span><div class="gesture-info"><h4>Wondering...</h4><p>Pucker lips or hand on chin</p></div></div>
@@ -1186,6 +1188,10 @@
         emoji: '🤔', label: 'Wondering...', cssClass: 'mood-wondering',
         phrases: ['Why? 🤷', 'Where are we going?', 'What\'s happening?', 'How does it work?', 'What\'s next?', 'When? ⏰', 'Who is that?', 'I\'m thinking 💭', 'Maybe... 🤔', 'I wonder...', 'Not sure 😕', 'Let me think']
       },
+      frustrated: {
+        emoji: '😤', label: 'Frustrated!', cssClass: 'mood-frustrated',
+        phrases: ['I\'m mad 😤', 'Not fair! 😡', 'I don\'t want to!', 'Leave me alone', 'This is hard 😫', 'I can\'t do it!', 'Too hard!', 'UGH! 🤬', 'I\'m upset 😠', 'Change it!', 'I hate this!', 'Need space 🚪']
+      },
       everyday: {
         emoji: '😐', label: 'Everyday', cssClass: 'mood-everyday',
         phrases: ['Bathroom 🚻', 'Hungry 🍕', 'Tired 😴', 'Water 💧', 'Outside 🌳', 'Play 🎮', 'Music 🎵', 'TV 📺', 'Snack 🍪', 'Hug 🤗', 'Book 📖', 'Home 🏠', 'More time ⏳', 'All done ✅']
@@ -1211,6 +1217,10 @@
       'Where are we going?': ['Going to school? 🏫', 'Going to store? 🛒', 'Going home? 🏠', 'Going to park? 🏞️', 'Going to friend? 👫', 'Going in car? 🚗', 'Going to eat? 🍽️'],
       'What\'s next?': ['Next activity? 🎯', 'Next game? 🎮', 'Next food? 🍽️', 'Next place? 📍', 'Next show? 📺', 'Next person? 👤', 'Almost done? ⏳'],
       'When? ⏰': ['When eat? 🍽️', 'When go? 🚗', 'When play? 🎮', 'When come? 👤', 'When done? ✅', 'When start? ▶️', 'How long? ⏳'],
+      'I\'m mad 😤': ['Mad at this! 👉', 'Mad at you!', 'Mad at me 😢', 'Mad at everything! 💢', 'So angry! 🔥', 'Want to scream! 😡'],
+      'This is hard 😫': ['Hard to do! 💪', 'Hard to say 🗣️', 'Hard to wait ⏰', 'Hard to understand 💭', 'Need help with it!', 'Show me how!'],
+      'Leave me alone': ['Need alone time 🚪', 'Go away please', 'Don\'t talk to me', 'Just need a minute ⏱️', 'I\'ll come back 🔄', 'Need quiet 🤫'],
+      'I can\'t do it!': ['Too hard for me 😫', 'Help me do it!', 'Show me first! 👀', 'Try different way!', 'Need a break first 🛑', 'Almost got it! 💪'],
       'Bathroom 🚻': ['Need to go now! ⚡', 'Help with bathroom 🙋', 'Wash hands 🧼', 'Need toilet paper 🧻', 'All done! ✅'],
       'Hungry 🍕': ['Want pizza 🍕', 'Want snack 🍪', 'Want fruit 🍎', 'Want sandwich 🥪', 'Want chicken 🍗', 'Want pasta 🍝', 'Want cereal 🥣', 'Something else 🤔'],
       'Tired 😴': ['Want to rest 😴', 'Want bed 🛏️', 'Want blanket 🧸', 'Carry me 🤗', 'Too much 😫', 'Quiet please 🤫'],
@@ -1964,7 +1974,24 @@
       const cheekPuff = shapes['cheekPuff'] || 0;
       const mouthPucker = shapes['mouthPucker'] || 0;
 
+      const noseWrinkleL = shapes['noseSneerLeft'] || 0;
+      const noseWrinkleR = shapes['noseSneerRight'] || 0;
+      const mouthPressL = shapes['mouthPressLeft'] || 0;
+      const mouthPressR = shapes['mouthPressRight'] || 0;
+      const lipTightL = shapes['mouthStretchLeft'] || 0;
+      const lipTightR = shapes['mouthStretchRight'] || 0;
+
       if (eyeSquintL > 0.4 && eyeSquintR > 0.4 && cheekPuff > 0.3) return 'silly';
+
+      const browDownAvg = (browDownL + browDownR) / 2;
+      const frownAvg = (mouthFrownL + mouthFrownR) / 2;
+      const noseSneerAvg = (noseWrinkleL + noseWrinkleR) / 2;
+      const mouthPressAvg = (mouthPressL + mouthPressR) / 2;
+
+      if (browDownAvg > 0.35 && (noseSneerAvg > 0.25 || (frownAvg > 0.3 && eyeSquintL > 0.3 && eyeSquintR > 0.3))) return 'frustrated';
+      if (browDownAvg > 0.4 && mouthPressAvg > 0.3 && smileL < 0.15 && smileR < 0.15) return 'frustrated';
+      if (frownAvg > 0.4 && browDownAvg > 0.3 && noseSneerAvg > 0.2) return 'frustrated';
+
       if (mouthFrownL > 0.3 && mouthFrownR > 0.3 && (browDownL > 0.3 || browDownR > 0.3)) return 'need';
       if (jawOpen > 0.5) return 'excited';
       if (smileL > 0.5 && smileR > 0.5) return 'happy';
