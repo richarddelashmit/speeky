@@ -5,11 +5,16 @@
   "scripts": {
     "start": "node server.js"
   },
-  "keywords": ["aac", "communication", "accessibility"],
+  "keywords": [
+    "aac",
+    "communication",
+    "accessibility"
+  ],
   "author": "",
   "license": "ISC",
   "description": "Expression-driven AAC communication app for nonverbal children",
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "openai": "^6.32.0"
   }
 }
