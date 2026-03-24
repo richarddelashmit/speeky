@@ -3,5 +3,7 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/speeky-bubbles/ImageOnly.tsx": () => import("../components/mockups/speeky-bubbles/ImageOnly.tsx"),
   "./components/mockups/speeky-bubbles/ImagePlusText.tsx": () => import("../components/mockups/speeky-bubbles/ImagePlusText.tsx"),
+  "./components/mockups/speeky-bubbles/RefinedGlow.tsx": () => import("../components/mockups/speeky-bubbles/RefinedGlow.tsx"),
+  "./components/mockups/speeky-bubbles/RefinedSoft.tsx": () => import("../components/mockups/speeky-bubbles/RefinedSoft.tsx"),
   "./components/mockups/speeky-bubbles/TextToImage.tsx": () => import("../components/mockups/speeky-bubbles/TextToImage.tsx")
 };
