@@ -33,30 +33,38 @@ export function RefinedGlow() {
           top: 0,
           left: 0,
           right: 0,
-          height: 48,
-          background: "rgba(0,0,0,0.4)",
-          backdropFilter: "blur(20px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          zIndex: 100,
-          borderBottom: "1px solid rgba(255,255,255,0.1)",
-          color: "#fff",
-        }}
-      >
-        <span style={{ fontSize: 22, marginRight: 10 }}>😐</span>
-        <span style={{ fontSize: 17, fontWeight: 600, opacity: 0.9, letterSpacing: 0.5 }}>Everyday</span>
-      </div>
-
-      <div
-        style={{
-          position: "absolute",
-          top: 48,
-          left: 0,
-          right: 0,
           bottom: 80,
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 4,
+            zIndex: 5,
+            pointerEvents: "none",
+          }}
+        >
+          <span style={{ fontSize: 36 }}>😐</span>
+          <span
+            style={{
+              fontSize: 16,
+              fontWeight: 700,
+              color: "#fff",
+              opacity: 0.85,
+              letterSpacing: 1,
+              textTransform: "uppercase",
+              textShadow: "0 2px 8px rgba(0,0,0,0.5)",
+            }}
+          >
+            Everyday
+          </span>
+        </div>
         {phrases.map((p, i) => {
           const { x, y } = positions[i];
           const isHighlighted = i === 3;
