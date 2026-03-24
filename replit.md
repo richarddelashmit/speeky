@@ -16,11 +16,12 @@ Speeky is a lightweight, single-screen AAC (Augmentative and Alternative Communi
 server.js              - Express static server (port 5000) + API proxy + spawns FastAPI
 api_server.py          - FastAPI backend (port 8000) with TTS endpoints
 public/
-  index.html           - Complete single-page app (~1400 lines)
+  index.html           - Complete single-page app (~2500 lines)
   manifest.json        - PWA manifest
-  sw.js                - Service worker for offline caching
+  sw.js                - Service worker for offline caching (cache: speeky-v3)
   icon-192.svg         - PWA icon (192x192)
   icon-512.svg         - PWA icon (512x512)
+  images/              - 97 custom cartoon-style PNG bubble images
 ```
 
 ## Key Features
@@ -51,7 +52,9 @@ public/
 - MediaPipe tries GPU delegate first, falls back to CPU if WebGL unavailable
 - Camera access required for expression detection; graceful fallback to demo mode
 - Voice categorization uses a curated lookup table of known system voice names
-- Bubble placement uses circular layout with measure-then-position approach: bubbles rendered off-screen first, measured via rAF, then radius computed using chord formula with highlight-scale factor (1.35×). Iterative font/padding shrink (up to 5 attempts) if bubbles don't fit. Layout generation token prevents stale rAF races.
+- **Image Bubbles**: 97 custom cartoon PNGs mapped via `PHRASE_IMAGE_MAP` + `getImageForPhrase()`. Image bubbles use `.bubble-img-wrap` (72×72px circle, 90×90 highlighted) + `.bubble-label`. Text-only fallback via `.text-only` class when no image match. RefinedGlow design: purple accent glow on highlight `rgba(108,92,231,0.45)`.
+- Bubble placement uses circular layout with measure-then-position approach. Image bubbles use fixed 110px outer size for radius calc (highlight scale 1.3×). Text-only bubbles: rendered off-screen first, measured via rAF, radius computed using chord formula with iterative font/padding shrink (up to 5 attempts). Layout generation token prevents stale rAF races.
+- Mood indicator (emoji + label) centered inside `#bubbles-container` absolutely positioned at center of bubble ring.
 - Slider midpoint = 12 o'clock, both extremes = 6 o'clock; right = clockwise, left = counter-clockwise
 - SVG selection ring with arrow pointer inside bubble circle rotates to track highlighted bubble
 - Highlighted bubble gets scale/glow effect via `.highlighted` class
