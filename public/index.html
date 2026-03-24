@@ -1689,7 +1689,7 @@
     }
 
     function stripEmojis(text) {
-      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
     }
 
     function speak(text) {
@@ -1888,7 +1888,7 @@
           img.loading = 'lazy';
           imgWrap.appendChild(img);
           bubble.appendChild(imgWrap);
-          const cleanText = phrase.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\\u{FE0F}\u{200D}]/gu, '').trim();
+          const cleanText = phrase.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim();
           const label = document.createElement('span');
           label.className = 'bubble-label';
           label.textContent = cleanText;
