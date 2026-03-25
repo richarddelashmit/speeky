@@ -19,7 +19,7 @@ public/
   sw.js                - Service worker for offline caching (cache: speeky-v4)
   icon-192.svg         - PWA icon (192x192)
   icon-512.svg         - PWA icon (512x512)
-  images/              - 247 custom cartoon-style PNG bubble images (97 main + 150 sub-menu)
+  images/              - 250 custom cartoon-style PNG bubble images (97 main + 153 sub-menu)
 ```
 
 ## Key Features
@@ -46,7 +46,7 @@ public/
 - Emoji text is stripped from phrases before sending to TTS using Unicode property escapes
 - MediaPipe tries GPU delegate first, falls back to CPU if WebGL unavailable
 - Camera access required for expression detection; graceful fallback to demo mode
-- **Image Bubbles**: 247 custom cartoon PNGs (97 main + 150 sub-menu) mapped via `PHRASE_IMAGE_MAP` + `getImageForPhrase()`. Image bubbles use `.bubble-img-wrap` (72×72px circle, 90×90 highlighted) + `.bubble-label`. Text-only fallback via `.text-only` class when no image match. RefinedGlow design: purple accent glow on highlight `rgba(108,92,231,0.45)`. Only 5 phrases lack images: Sophia goofball/chungus (personal), Peek-a-boo (hyphen variant matched), and cover ears/favorite book/one more page (not yet provided).
+- **Image Bubbles**: 247 custom cartoon PNGs (97 main + 150 sub-menu) mapped via `PHRASE_IMAGE_MAP` + `getImageForPhrase()`. Image bubbles use `.bubble-img-wrap` (72×72px circle, 90×90 highlighted) + `.bubble-label`. Text-only fallback via `.text-only` class when no image match. RefinedGlow design: purple accent glow on highlight `rgba(108,92,231,0.45)`. All 250 phrases have matching images.
 - **Branch indicator**: Bubbles with sub-menus show a bouncing purple "+" badge (`.branch-badge`) on the top-right corner of the image circle. Uses `bounce-badge` animation (2s ease-in-out infinite). Badge has gradient background matching accent color. For text-only bubbles, badge appears inline after text. SW cache: `speeky-v5`.
 - Bubble placement uses circular layout with measure-then-position approach. Image bubbles use fixed 110px outer size for radius calc (highlight scale 1.3×). Text-only bubbles: rendered off-screen first, measured via rAF, radius computed using chord formula with iterative font/padding shrink (up to 5 attempts). Layout generation token prevents stale rAF races.
 - Mood indicator (emoji + label) centered inside `#bubbles-container` absolutely positioned at center of bubble ring.

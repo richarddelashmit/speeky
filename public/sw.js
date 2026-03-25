@@ -1,4 +1,4 @@
-const CACHE_NAME = 'speeky-v5';
+const CACHE_NAME = 'speeky-v6';
 const ASSETS = [
   '/',
   '/index.html',
