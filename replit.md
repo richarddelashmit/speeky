@@ -52,7 +52,7 @@ public/
 - MediaPipe tries GPU delegate first, falls back to CPU if WebGL unavailable
 - Camera access required for expression detection; graceful fallback to demo mode
 - Voice categorization uses a curated lookup table of known system voice names
-- **Image Bubbles**: 97 custom cartoon PNGs mapped via `PHRASE_IMAGE_MAP` + `getImageForPhrase()`. Image bubbles use `.bubble-img-wrap` (72×72px circle, 90×90 highlighted) + `.bubble-label`. Text-only fallback via `.text-only` class when no image match. RefinedGlow design: purple accent glow on highlight `rgba(108,92,231,0.45)`.
+- **Image Bubbles**: 247 custom cartoon PNGs (97 main + 150 sub-menu) mapped via `PHRASE_IMAGE_MAP` + `getImageForPhrase()`. Image bubbles use `.bubble-img-wrap` (72×72px circle, 90×90 highlighted) + `.bubble-label`. Text-only fallback via `.text-only` class when no image match. RefinedGlow design: purple accent glow on highlight `rgba(108,92,231,0.45)`. Only 5 phrases lack images: Sophia goofball/chungus (personal), Peek-a-boo (hyphen variant matched), and cover ears/favorite book/one more page (not yet provided).
 - Bubble placement uses circular layout with measure-then-position approach. Image bubbles use fixed 110px outer size for radius calc (highlight scale 1.3×). Text-only bubbles: rendered off-screen first, measured via rAF, radius computed using chord formula with iterative font/padding shrink (up to 5 attempts). Layout generation token prevents stale rAF races.
 - Mood indicator (emoji + label) centered inside `#bubbles-container` absolutely positioned at center of bubble ring.
 - Slider midpoint = 12 o'clock, both extremes = 6 o'clock; right = clockwise, left = counter-clockwise
