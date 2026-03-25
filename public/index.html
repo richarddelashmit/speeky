@@ -843,34 +843,6 @@
       border-color: var(--accent, #6c5ce7);
     }
 
-    .voice-tabs {
-      display: flex;
-      gap: 4px;
-      margin-bottom: 12px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 12px;
-      padding: 4px;
-    }
-
-    .voice-tab {
-      flex: 1;
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      opacity: 0.6;
-    }
-
-    .voice-tab.active {
-      background: var(--accent, #6c5ce7);
-      opacity: 1;
-    }
-
     .voice-section {
       margin-top: 8px;
     }
@@ -911,31 +883,6 @@
       opacity: 0.6;
     }
 
-    .pitch-slider-container {
-      margin-top: 12px;
-      padding: 12px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 12px;
-    }
-
-    .pitch-slider-container label {
-      font-size: 13px;
-      opacity: 0.7;
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .pitch-slider-container input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent, #6c5ce7);
-    }
-
-    .pitch-value {
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-      margin-top: 4px;
-    }
 
     .gesture-guide {
       margin-top: 8px;
@@ -1063,28 +1010,6 @@
       cursor: pointer;
     }
 
-    .voice-filter-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .voice-filter-btn {
-      padding: 4px 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.05);
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .voice-filter-btn.active {
-      background: var(--accent, #6c5ce7);
-      border-color: var(--accent, #6c5ce7);
-    }
 
     @media (max-width: 768px) {
       .bubble .bubble-img-wrap { width: 60px; height: 60px; }
@@ -1182,33 +1107,9 @@
 
     <div class="setting-group">
       <h3>Voice Selection</h3>
-      <div class="voice-tabs">
-        <button class="voice-tab active" id="tab-elevenlabs" onclick="switchVoiceTab('elevenlabs')">ElevenLabs</button>
-        <button class="voice-tab" id="tab-ai" onclick="switchVoiceTab('ai')">AI Voices</button>
-        <button class="voice-tab" id="tab-device" onclick="switchVoiceTab('device')">Device Voices</button>
-      </div>
       <div class="voice-section" id="elevenlabs-voice-section">
-        <div id="el-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking ElevenLabs...</div>
+        <div id="el-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking voices...</div>
         <div class="voice-list" id="el-voice-list"></div>
-      </div>
-      <div class="voice-section" id="ai-voice-section" style="display:none;">
-        <div id="ai-voice-status" style="padding:8px 0;font-size:13px;opacity:0.6;">Checking AI voices...</div>
-        <div class="voice-list" id="ai-voice-list"></div>
-      </div>
-      <div class="voice-section" id="device-voice-section" style="display:none;">
-        <div class="voice-filter-row">
-          <button class="voice-filter-btn active" onclick="filterVoices('all')" data-filter="all">All</button>
-          <button class="voice-filter-btn" onclick="filterVoices('female')" data-filter="female">Female</button>
-          <button class="voice-filter-btn" onclick="filterVoices('male')" data-filter="male">Male</button>
-          <button class="voice-filter-btn" onclick="filterVoices('child')" data-filter="child">Child</button>
-          <button class="voice-filter-btn" onclick="filterVoices('adult')" data-filter="adult">Adult</button>
-        </div>
-        <div class="voice-list" id="voice-list"></div>
-        <div class="pitch-slider-container">
-          <label>Voice Pitch</label>
-          <input type="range" id="pitch-slider" min="0.5" max="2.0" step="0.1" value="1.0" oninput="updatePitch(this.value)">
-          <div class="pitch-value" id="pitch-value">1.0x</div>
-        </div>
       </div>
     </div>
 
@@ -1482,13 +1383,6 @@
       cameraPreview: true,
       demoMode: false,
       holdTime: 1200,
-      pitch: 1.0,
-      selectedVoice: null,
-      voiceFilter: 'all',
-      voiceTab: 'elevenlabs',
-      aiVoices: [],
-      aiVoicesAvailable: false,
-      selectedAiVoice: null,
       elVoices: [],
       elVoicesAvailable: false,
       selectedElVoice: 'el_will',
@@ -1500,119 +1394,15 @@
       demoTimer: null,
       animationFrame: null,
       cameraReady: false,
-      categorizedVoices: [],
-      aiAudioPlaying: false,
+      audioPlaying: false,
       branchStack: [],
       inBranch: false,
       highlightedIndex: 0,
       currentPhrases: []
     };
 
-    const VOICE_LOOKUP = {
-      'samantha': { gender: 'female', age: 'adult' },
-      'karen': { gender: 'female', age: 'adult' },
-      'moira': { gender: 'female', age: 'adult' },
-      'tessa': { gender: 'female', age: 'adult' },
-      'fiona': { gender: 'female', age: 'adult' },
-      'victoria': { gender: 'female', age: 'adult' },
-      'alex': { gender: 'male', age: 'adult' },
-      'daniel': { gender: 'male', age: 'adult' },
-      'fred': { gender: 'male', age: 'adult' },
-      'tom': { gender: 'male', age: 'adult' },
-      'oliver': { gender: 'male', age: 'adult' },
-      'junior': { gender: 'male', age: 'child' },
-      'princess': { gender: 'female', age: 'child' },
-      'zarvox': { gender: 'male', age: 'adult' },
-      'google us english': { gender: 'female', age: 'adult' },
-      'google uk english male': { gender: 'male', age: 'adult' },
-      'google uk english female': { gender: 'female', age: 'adult' },
-      'microsoft david': { gender: 'male', age: 'adult' },
-      'microsoft zira': { gender: 'female', age: 'adult' },
-      'microsoft mark': { gender: 'male', age: 'adult' },
-    };
-
-    function categorizeVoice(voice) {
-      const nameLower = voice.name.toLowerCase();
-      for (const [key, cat] of Object.entries(VOICE_LOOKUP)) {
-        if (nameLower.includes(key)) return { ...cat, voice, displayName: voice.name };
-      }
-      const gender = nameLower.includes('female') || nameLower.includes('woman') ? 'female' :
-                     nameLower.includes('male') || nameLower.includes('man') ? 'male' : 'unknown';
-      return { gender, age: 'adult', voice, displayName: voice.name };
-    }
-
-    function loadVoices() {
-      const voices = speechSynthesis.getVoices();
-      if (!voices.length) return;
-      state.categorizedVoices = voices
-        .filter(v => v.lang.startsWith('en'))
-        .map(categorizeVoice);
-      if (!state.selectedVoice && state.categorizedVoices.length > 0) {
-        state.selectedVoice = state.categorizedVoices[0].voice;
-      }
-      renderVoiceList();
-    }
-
-    function renderVoiceList() {
-      const list = document.getElementById('voice-list');
-      const filter = state.voiceFilter;
-      const filtered = state.categorizedVoices.filter(v => {
-        if (filter === 'all') return true;
-        if (filter === 'female') return v.gender === 'female';
-        if (filter === 'male') return v.gender === 'male';
-        if (filter === 'child') return v.age === 'child';
-        if (filter === 'adult') return v.age === 'adult';
-        return true;
-      });
-
-      list.innerHTML = filtered.map((v, i) => {
-        const isSelected = state.selectedVoice && state.selectedVoice.name === v.voice.name;
-        return `<div class="voice-item ${isSelected ? 'selected' : ''}" onclick="window._selectVoice(${i})">
-          <div>
-            <div class="voice-name">${v.displayName}</div>
-            <div class="voice-meta">${v.gender} · ${v.age}</div>
-          </div>
-          ${isSelected ? '<span style="font-size:18px">✓</span>' : ''}
-        </div>`;
-      }).join('');
-
-      window._filteredVoices = filtered;
-    }
-
-    window._selectVoice = function(idx) {
-      const filtered = window._filteredVoices;
-      if (filtered && filtered[idx]) {
-        state.selectedVoice = filtered[idx].voice;
-        renderVoiceList();
-      }
-    };
-
-    window.filterVoices = function(filter) {
-      state.voiceFilter = filter;
-      document.querySelectorAll('.voice-filter-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === filter);
-      });
-      renderVoiceList();
-    };
-
-    window.updatePitch = function(val) {
-      state.pitch = parseFloat(val);
-      document.getElementById('pitch-value').textContent = val + 'x';
-    };
-
-    window.switchVoiceTab = function(tab) {
-      state.voiceTab = tab;
-      document.getElementById('tab-elevenlabs').classList.toggle('active', tab === 'elevenlabs');
-      document.getElementById('tab-ai').classList.toggle('active', tab === 'ai');
-      document.getElementById('tab-device').classList.toggle('active', tab === 'device');
-      document.getElementById('elevenlabs-voice-section').style.display = tab === 'elevenlabs' ? '' : 'none';
-      document.getElementById('ai-voice-section').style.display = tab === 'ai' ? '' : 'none';
-      document.getElementById('device-voice-section').style.display = tab === 'device' ? '' : 'none';
-    };
-
-    async function loadAiVoices() {
-      const statusEl = document.getElementById('ai-voice-status');
-      const elStatusEl = document.getElementById('el-voice-status');
+    async function loadVoices() {
+      const statusEl = document.getElementById('el-voice-status');
       try {
         const [healthRes, voicesRes] = await Promise.all([
           fetch('/api/health'),
@@ -1622,55 +1412,23 @@
         const health = await healthRes.json();
         const data = await voicesRes.json();
 
-        if (health.tts_available) {
-          state.aiVoices = data.voices;
-          state.aiVoicesAvailable = true;
-          if (state.aiVoices.length > 0 && !state.selectedAiVoice) {
-            state.selectedAiVoice = state.aiVoices[0].id;
-          }
-          statusEl.textContent = `${state.aiVoices.length} AI voices available`;
-          renderAiVoiceList();
-        } else {
-          statusEl.textContent = 'AI voices unavailable';
-        }
-
-        if (health.elevenlabs_available && data.elevenlabs_voices && data.elevenlabs_voices.length > 0) {
-          state.elVoices = data.elevenlabs_voices;
+        if (health.elevenlabs_available && data.voices && data.voices.length > 0) {
+          state.elVoices = data.voices;
           state.elVoicesAvailable = true;
           if (!state.selectedElVoice) {
             state.selectedElVoice = state.elVoices[0].id;
           }
-          elStatusEl.textContent = `${state.elVoices.length} ElevenLabs voices available`;
-          renderElVoiceList();
-          switchVoiceTab('elevenlabs');
+          statusEl.textContent = `${state.elVoices.length} voices available`;
+          renderVoiceList();
         } else {
-          elStatusEl.textContent = 'ElevenLabs unavailable';
-          document.getElementById('tab-elevenlabs').style.display = 'none';
+          statusEl.textContent = 'Voices unavailable';
         }
       } catch (e) {
-        state.aiVoicesAvailable = false;
-        statusEl.textContent = 'AI voices unavailable — using device voices';
-        elStatusEl.textContent = 'ElevenLabs unavailable';
-        document.getElementById('tab-elevenlabs').style.display = 'none';
-        switchVoiceTab('device');
+        statusEl.textContent = 'Voices unavailable';
       }
     }
 
-    function renderAiVoiceList() {
-      const list = document.getElementById('ai-voice-list');
-      list.innerHTML = state.aiVoices.map((v) => {
-        const isSelected = state.selectedAiVoice === v.id;
-        return `<div class="voice-item ${isSelected ? 'selected' : ''}" onclick="window._selectAiVoice('${v.id}')">
-          <div>
-            <div class="voice-name">${v.name}</div>
-            <div class="voice-meta">${v.gender} · ${v.age} · ${v.description}</div>
-          </div>
-          ${isSelected ? '<span style="font-size:18px">✓</span>' : ''}
-        </div>`;
-      }).join('');
-    }
-
-    function renderElVoiceList() {
+    function renderVoiceList() {
       const list = document.getElementById('el-voice-list');
       list.innerHTML = state.elVoices.map((v) => {
         const isSelected = state.selectedElVoice === v.id;
@@ -1684,19 +1442,14 @@
       }).join('');
     }
 
-    window._selectAiVoice = function(id) {
-      state.selectedAiVoice = id;
-      renderAiVoiceList();
-    };
-
     window._selectElVoice = function(id) {
       state.selectedElVoice = id;
-      renderElVoiceList();
+      renderVoiceList();
     };
 
     async function speakWithElevenLabs(text) {
-      if (state.aiAudioPlaying) return;
-      state.aiAudioPlaying = true;
+      if (state.audioPlaying) return;
+      state.audioPlaying = true;
       try {
         const res = await fetch('/api/tts/elevenlabs', {
           method: 'POST',
@@ -1708,78 +1461,34 @@
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         audio.onended = () => {
-          state.aiAudioPlaying = false;
+          state.audioPlaying = false;
           URL.revokeObjectURL(url);
         };
         audio.onerror = () => {
-          state.aiAudioPlaying = false;
+          state.audioPlaying = false;
           URL.revokeObjectURL(url);
         };
         try {
           await audio.play();
         } catch (playErr) {
-          state.aiAudioPlaying = false;
+          state.audioPlaying = false;
           URL.revokeObjectURL(url);
-          speakWithDevice(text);
         }
       } catch (e) {
-        state.aiAudioPlaying = false;
-        console.warn('ElevenLabs TTS failed, falling back:', e);
-        speakWithDevice(text);
+        state.audioPlaying = false;
+        console.warn('ElevenLabs TTS failed:', e);
       }
-    }
-
-    async function speakWithAi(text) {
-      if (state.aiAudioPlaying) return;
-      state.aiAudioPlaying = true;
-      try {
-        const res = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text, persona_id: state.selectedAiVoice })
-        });
-        if (!res.ok) throw new Error('TTS failed');
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        const cleanup = () => { URL.revokeObjectURL(url); state.aiAudioPlaying = false; };
-        audio.onended = cleanup;
-        audio.onerror = cleanup;
-        try {
-          await audio.play();
-        } catch (playErr) {
-          cleanup();
-          speakWithDevice(text);
-        }
-      } catch (e) {
-        console.warn('AI TTS failed, falling back to device voice:', e);
-        state.aiAudioPlaying = false;
-        speakWithDevice(text);
-      }
-    }
-
-    function speakWithDevice(text) {
-      speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      if (state.selectedVoice) utt.voice = state.selectedVoice;
-      utt.pitch = state.pitch;
-      utt.rate = 0.9;
-      speechSynthesis.speak(utt);
     }
 
     function stripEmojis(text) {
-      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\\u{FE0F}\\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
     }
 
     function speak(text) {
       if (!state.speakEnabled) return;
       const clean = stripEmojis(text) || text;
-      if (state.voiceTab === 'elevenlabs' && state.elVoicesAvailable && state.selectedElVoice) {
+      if (state.elVoicesAvailable && state.selectedElVoice) {
         speakWithElevenLabs(clean);
-      } else if (state.voiceTab === 'ai' && state.aiVoicesAvailable && state.selectedAiVoice) {
-        speakWithAi(clean);
-      } else {
-        speakWithDevice(clean);
       }
     }
 
@@ -2540,9 +2249,7 @@
         if (defaultBtn) defaultBtn.classList.remove('active');
       }
 
-      speechSynthesis.onvoiceschanged = loadVoices;
       loadVoices();
-      loadAiVoices();
 
       try {
         await initMediaPipe();
