@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Speeky",
+    "slug": "speeky",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "speeky",
+    "splash": {
+      "backgroundColor": "#1a1a2e"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "isTabletOnly": true,
+      "bundleIdentifier": "com.speeky.aac",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Speeky uses the camera to detect facial expressions and automatically switch vocabulary based on your mood.",
+        "UIRequiresFullScreen": true
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Speeky needs camera access to detect facial expressions for mood-based vocabulary switching."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

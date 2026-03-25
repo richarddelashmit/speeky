@@ -54,3 +54,57 @@ public/
 - SVG selection ring with arrow pointer inside bubble circle rotates to track highlighted bubble
 - Highlighted bubble gets scale/glow effect via `.highlighted` class
 - Hand gestures take priority over facial expressions for mood detection
+
+## iPad Native App (Expo/React Native)
+
+### Location
+`speeky-app/` — iPad-only Expo/React Native app (expo-router, TypeScript)
+
+### Architecture
+- **Framework**: Expo SDK 52, expo-router, React Native with TypeScript
+- **State**: Custom hook `useSpeekyState` manages all app state (mood, phrases, branches, settings)
+- **TTS**: Dual-engine — online ElevenLabs via existing Express backend + offline expo-speech fallback
+- **Face Detection**: MediaPipe via hidden WebView (same detection logic as web app)
+- **Navigation**: Single-screen app with settings modal (no tab bar)
+
+### File Structure
+```
+speeky-app/
+  app/
+    _layout.tsx          - Root layout with SafeAreaProvider
+    index.tsx            - Main Speeky screen
+  src/
+    components/
+      Bubble.tsx         - Individual bubble with image/text, animations, ripple
+      BubbleRing.tsx     - Circular layout of bubbles around mood indicator
+      MoodIndicator.tsx  - Center mood emoji + label
+      Ticker.tsx         - Top bar showing last spoken phrase
+      CategorySlider.tsx - Bottom mood category selector
+      BackButton.tsx     - Branch navigation with breadcrumb
+      SettingsModal.tsx  - Caregiver settings (hold time, voice, theme, gesture guide)
+      FaceDetectionWebView.tsx - Hidden WebView running MediaPipe face detection
+    data/
+      moods.ts           - 8 mood categories with phrases, colors, gradients
+      branches.ts        - Sub-phrase expansion map (~30 expandable phrases)
+      imageMap.ts        - 247 AAC image assets + phrase-to-image lookup
+      themes.ts          - 7 background themes + gesture guide data
+      voices.ts          - ElevenLabs voice catalog
+    services/
+      tts.ts             - Text-to-speech service (ElevenLabs + expo-speech)
+      faceDetection.ts   - Mood detection from blendshapes + MediaPipe WebView HTML
+    hooks/
+      useSpeekyState.ts  - Central state management hook
+  assets/
+    images/              - 247 bundled AAC symbol PNGs
+    icon.png             - App icon
+  app.json               - Expo config (iPad-only, camera permissions)
+  package.json           - Dependencies
+  tsconfig.json          - TypeScript config
+  babel.config.js        - Babel with reanimated plugin
+  metro.config.js        - Metro bundler config
+```
+
+### Key Config
+- iPad-only: `ios.isTabletOnly: true` in app.json
+- Camera permission for face detection
+- Backend URL defaults to `https://speeky.replit.app`
