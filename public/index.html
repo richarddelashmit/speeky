@@ -1481,7 +1481,7 @@
     }
 
     function stripEmojis(text) {
-      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\\u{FE0F}\\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+      return text.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
     }
 
     function speak(text) {
