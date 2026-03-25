@@ -349,10 +349,11 @@
     }
 
     .bubble .bubble-img-wrap {
+      position: relative;
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      overflow: hidden;
+      overflow: visible;
       border: 2.5px solid rgba(255,255,255,0.25);
       background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2), rgba(255,255,255,0.08));
       box-shadow: 0 2px 12px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
@@ -364,6 +365,7 @@
       height: 100%;
       object-fit: cover;
       border-radius: 50%;
+      clip-path: circle(50%);
     }
 
     .bubble .bubble-label {
@@ -510,17 +512,42 @@
       animation: bubblePop 0.4s ease forwards;
     }
 
-    .bubble.text-only.has-branch::after {
-      content: '▸';
-      margin-left: 6px;
-      opacity: 0.6;
-      font-size: 14px;
+    @keyframes bounce-badge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
     }
 
-    .bubble.has-branch:not(.text-only) .bubble-label::after {
-      content: ' ▸';
-      opacity: 0.6;
-      font-size: 10px;
+    .bubble.has-branch .branch-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent, #6c5ce7), #a29bfe);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(108,92,231,0.5);
+      animation: bounce-badge 2s ease-in-out infinite;
+      border: 2px solid rgba(15,25,35,0.8);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bubble.text-only.has-branch .branch-badge {
+      position: relative;
+      top: auto;
+      right: auto;
+      width: 18px;
+      height: 18px;
+      font-size: 12px;
+      display: inline-flex;
+      margin-left: 6px;
+      flex-shrink: 0;
     }
 
     #slider-row {
@@ -1663,7 +1690,8 @@
         const bubble = document.createElement('div');
         bubble.className = 'bubble';
         bubble.dataset.index = index;
-        if (BRANCHES[phrase]) {
+        const hasBranch = !!BRANCHES[phrase];
+        if (hasBranch) {
           bubble.classList.add('has-branch');
         }
         const imgSrc = getImageForPhrase(phrase);
@@ -1675,6 +1703,12 @@
           img.alt = phrase;
           img.loading = 'lazy';
           imgWrap.appendChild(img);
+          if (hasBranch) {
+            const badge = document.createElement('div');
+            badge.className = 'branch-badge';
+            badge.textContent = '+';
+            imgWrap.appendChild(badge);
+          }
           bubble.appendChild(imgWrap);
           const cleanText = phrase.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim();
           const label = document.createElement('span');
@@ -1684,6 +1718,12 @@
         } else {
           bubble.classList.add('text-only');
           bubble.textContent = phrase;
+          if (hasBranch) {
+            const badge = document.createElement('div');
+            badge.className = 'branch-badge';
+            badge.textContent = '+';
+            bubble.appendChild(badge);
+          }
         }
         return bubble;
       }
